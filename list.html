@@ -282,7 +282,7 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   <details class="guide" id="guide">
     <summary>📖 第一次來？看怎麼填（30 秒）<span class="arrow">▼</span></summary>
     <ol>
-      <li><div>在 <b>菜單規劃</b> 找到你負責的那一餐，點選餐別，按「＋ 新增菜色」填菜名</div></li>
+      <li><div>在 <b>菜單規劃</b> 找到你負責的那一餐，點選餐別（可以複選，例如晚餐＋宵夜），按「＋ 新增菜色」填菜名</div></li>
       <li><div>在菜色下面填 <b>👤 誰準備</b>（你的名字），再把要帶的 <b>備料</b> 一樣一樣加進去</div></li>
       <li><div>買完東西，在 <b>$ 花費</b> 填上金額</div></li>
       <li><div>到 <b>準備清單</b> 點自己的名字，就能看到你要準備什麼，備好就打勾 ✓</div></li>
@@ -377,11 +377,14 @@ function dayDate(i){
   const d=new Date(state.meta.start+'T00:00:00'); d.setDate(d.getDate()+i);
   return `${d.getMonth()+1}/${d.getDate()}（${WEEK[d.getDay()]}）`;
 }
-function mealName(m){ return m.type==='其他' ? (m.custom||'其他') : (m.type||'未選餐別'); }
+function mealName(m){
+  const t=MEAL_TYPES.filter(x=>m.types.includes(x)).map(x=>x==='其他'?(m.custom||'其他'):x);
+  return t.length?t.join('＋'):'未選餐別';
+}
 
 /* ══ 資料格式（含舊資料轉換）══ */
 function blankState(){ return {meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
-function newMeal(type){ return {id:uid(),type:type||'',custom:'',dishes:[]}; }
+function newMeal(type){ return {id:uid(),types:type?[type]:[],custom:'',dishes:[]}; }
 function newDay(){ return {id:uid(),note:'',meals:[newMeal('早餐'),newMeal('午餐'),newMeal('晚餐')]}; }
 function newDish(){ return {id:uid(),name:'',who:'',cost:'',ready:false,items:[]}; }
 function defaultState(){
@@ -393,18 +396,20 @@ function defaultState(){
   return s;
 }
 function normMeal(m){
-  let type=m.type, custom=m.custom||'';
-  if(type==null){
+  let types=arr(m.types), custom=m.custom||'';
+  if(!types.length && m.type) types=[m.type];
+  if(!types.length && m.types==null && m.type==null){
     let t=(m.time||'').trim(); if(t==='中餐') t='午餐';
-    if(MEAL_TYPES.includes(t) && t!=='其他') type=t;
-    else if(t){ type='其他'; custom=t; } else type='';
+    if(MEAL_TYPES.includes(t) && t!=='其他') types=[t];
+    else if(t){ types=['其他']; custom=t; }
   }
+  types=MEAL_TYPES.filter(x=>types.includes(x));
   const dishes=arr(m.dishes).map(d=>{
     if(typeof d==='string') return d.trim()?Object.assign(newDish(),{name:d}):null;
     return {id:d.id||uid(),name:d.name||'',who:d.who||'',cost:d.cost??'',ready:!!d.ready,
       items:arr(d.items).map(i=>({id:i.id||uid(),text:i.text||'',checked:!!i.checked}))};
   }).filter(Boolean);
-  return {id:m.id||uid(),type,custom,dishes};
+  return {id:m.id||uid(),types,custom,dishes};
 }
 function normalize(d){
   const s=blankState(); d=d||{};
@@ -610,12 +615,14 @@ function buildDay(day,di){
 function buildMeal(meal,day){
   const head=h('div',{class:'meal-head'});
   const chips=h('div',{class:'chips-sel'});
-  MEAL_TYPES.forEach(t=>chips.appendChild(h('button',{class:'chip-btn'+(meal.type===t?' on':''),text:t,onclick:()=>{
-    meal.type=t; renderMenu(); scheduleSync();
-    if(t==='其他') focusK('custom-'+meal.id);
+  MEAL_TYPES.forEach(t=>chips.appendChild(h('button',{class:'chip-btn'+(meal.types.includes(t)?' on':''),text:t,'aria-pressed':meal.types.includes(t)?'true':'false',onclick:()=>{
+    const on=meal.types.includes(t);
+    meal.types=on?meal.types.filter(x=>x!==t):MEAL_TYPES.filter(x=>x===t||meal.types.includes(x));
+    renderAll(); scheduleSync();
+    if(!on&&t==='其他') focusK('custom-'+meal.id);
   }})));
   head.appendChild(chips);
-  if(meal.type==='其他') head.appendChild(h('input',{class:'meal-custom','data-k':'custom-'+meal.id,value:meal.custom,placeholder:'自己填，例：下午茶',
+  if(meal.types.includes('其他')) head.appendChild(h('input',{class:'meal-custom','data-k':'custom-'+meal.id,value:meal.custom,placeholder:'自己填，例：下午茶',
     oninput:e=>{ meal.custom=e.target.value; scheduleSync(); }}));
   head.appendChild(h('button',{class:'text-btn',title:'刪除這餐',onclick:()=>{
     if(meal.dishes.some(d=>d.name.trim()) && !confirm(`確定刪除「${mealName(meal)}」和裡面的菜色？`)) return;
