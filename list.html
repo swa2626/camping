@@ -19,7 +19,16 @@ button,input,select{font-family:inherit;color:inherit}
 .stamp{display:inline-block;border:2px solid var(--accent);border-radius:2px;padding:4px 10px;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:1.2rem;opacity:.7;}
 h1{font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500;letter-spacing:4px;margin-bottom:.3rem;}
 .subtitle{font-size:12px;color:var(--muted);letter-spacing:2px;margin-bottom:1rem;}
-.save-badge{font-size:11px;letter-spacing:1px;color:var(--muted);text-align:right;margin-bottom:12px;min-height:16px;}
+.sticky{position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0 0;margin-bottom:1.5rem;}
+.save-badge{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;letter-spacing:1px;color:var(--brown);background:var(--tint);border-radius:20px;padding:6px 14px;margin:0 auto 8px;width:fit-content;max-width:100%;transition:all .3s;}
+.save-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex-shrink:0;}
+.save-badge.saved{background:rgba(95,118,80,.12);color:var(--green);}
+.save-badge.saved .dot{background:var(--green);}
+.save-badge.saving{background:rgba(196,150,60,.14);color:#8a6a24;}
+.save-badge.saving .dot{background:#c4963c;animation:blink 1s infinite;}
+.save-badge.offline{background:rgba(168,88,62,.1);color:var(--red);}
+.save-badge.offline .dot{background:var(--red);}
+@keyframes blink{50%{opacity:.3}}
 .back-btn,.back-link{background:none;border:none;font-size:13px;letter-spacing:1px;color:var(--accent);cursor:pointer;padding:0;margin-bottom:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
 .back-btn:hover,.back-link:hover{color:var(--ink);}
 input::placeholder{color:var(--faint);}
@@ -52,7 +61,7 @@ input:focus{outline:none;}
 .share-box .txt b{display:block;color:var(--brown);font-size:13px;font-weight:500;letter-spacing:1px;}
 
 /* 分頁 */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.5rem;position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0;}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 8px;}
 .tab{position:relative;padding:12px 6px;font-size:15px;letter-spacing:2px;color:var(--brown);background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;}
 .tab small{font-size:10px;letter-spacing:1px;color:var(--muted);}
 .tab:hover{border-color:var(--accent);}
@@ -241,10 +250,10 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   .pill input{width:72px;}
   .ing-add input{width:110px;}
   .share-box{flex-direction:column;align-items:stretch;}
-  .meal-head{flex-wrap:nowrap;gap:4px;}
-  .meal-head .chips-sel{flex-wrap:nowrap;gap:4px;overflow-x:auto;}
+  .meal-head{flex-wrap:wrap;gap:4px;}
+  .meal-head .chips-sel{flex-wrap:nowrap;gap:4px;overflow-x:auto;flex:1;min-width:0;}
   .chip-btn{padding:5px 8px;font-size:12.5px;letter-spacing:0;flex-shrink:0;}
-  .meal-custom{width:80px;flex-shrink:0;}
+  .meal-custom{order:3;flex-basis:100%;width:auto;margin-top:4px;}
   .meal-head .text-btn .lg{display:none;}
   .meal-head .text-btn .sm{display:inline;}
 }
@@ -277,7 +286,6 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   <div class="stamp">CAMP · JOURNAL</div>
   <h1 id="trip-title">露營菜單</h1>
   <p class="subtitle">みんなで一緒に編集できます</p>
-  <div class="save-badge" id="saveBadge">讀取中...</div>
 
   <details class="guide" id="guide">
     <summary>📖 第一次來？看怎麼填（30 秒）<span class="arrow">▼</span></summary>
@@ -307,10 +315,13 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
     <button class="btn btn-outline btn-sm" onclick="copyShareUrl()">📋 複製邀請連結</button>
   </div>
 
+  <div class="sticky">
+  <div class="save-badge" id="saveBadge"><span class="dot"></span><span id="saveText">讀取中…</span></div>
   <div class="tabs">
     <button class="tab active" data-tab="menu" onclick="switchTab('menu')">🍳 菜單規劃<small>填菜色與分工</small></button>
     <button class="tab" data-tab="prep" onclick="switchTab('prep')">🧺 準備清單<small>看誰帶什麼</small><span class="badge" id="badge-prep"></span></button>
     <button class="tab" data-tab="split" onclick="switchTab('split')">💰 分帳<small>算誰付多少</small></button>
+  </div>
   </div>
 
   <div id="panel-menu" class="panel active">
@@ -436,6 +447,7 @@ function showHome(){
   loadTripList();
 }
 function goHome(){
+  flushSave();
   if(listenerOff){ listenerOff(); listenerOff=null; }
   currentTripId=null; currentREF=null;
   history.pushState({},'',location.pathname);
@@ -480,17 +492,17 @@ function openTrip(id){
 function readCache(){ try{ const c=localStorage.getItem(currentTripId); return c?JSON.parse(c):null; }catch(e){ return null; } }
 function writeCache(){ try{ localStorage.setItem(currentTripId,JSON.stringify(state)); }catch(e){} }
 function loadTrip(){
-  setBadge('連線中...');
+  setBadge('連線中…','saving');
   const cached=readCache();
   if(cached){ state=normalize(cached); applyMeta(); renderAll(); }
   currentREF.once('value').then(snap=>{
     const data=snap.val();
-    if(data){ state=normalize(data); setBadge('✦ 雲端同步　'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})); }
-    else { state=cached?normalize(cached):defaultState(); setBadge('✦ 已連線'); }
+    if(data){ state=normalize(data); setBadge('✓ 已連線，填寫會自動儲存','saved'); }
+    else { state=cached?normalize(cached):defaultState(); setBadge('✓ 已連線，填寫會自動儲存','saved'); }
     writeCache(); applyMeta(); renderAll(); startListening();
   }).catch(()=>{
     state=cached?normalize(cached):defaultState();
-    setBadge('📱 離線模式'); applyMeta(); renderAll();
+    setBadge('目前離線，內容先存在這台裝置','offline'); applyMeta(); renderAll();
   });
 }
 function startListening(){
@@ -502,22 +514,39 @@ function startListening(){
     const data=snap.val(); if(!data) return;
     state=normalize(data); writeCache();
     isRemoteUpdate=true; applyMeta(); renderAll(true); isRemoteUpdate=false;
-    setBadge('✦ 已同步　'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));
+    setBadge('✓ 已同步夥伴的更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),'saved');
   };
   currentREF.on('value',handler);
   listenerOff=()=>currentREF.off('value',handler);
 }
+let pending=false;
 function save(){
+  clearTimeout(syncTimer); pending=false;
   if(isRemoteUpdate||!currentREF) return;
   isSaving=true; collectMeta(); writeCache();
+  setBadge('儲存中…','saving');
   currentREF.set(JSON.parse(JSON.stringify(state))).then(()=>{
-    setBadge('已儲存並同步 ✦ '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));
+    setBadge('✓ 已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),'saved');
     isSaving=false;
-  }).catch(()=>{ setBadge('📱 已存本機'); isSaving=false; });
+  }).catch(()=>{ setBadge('沒網路，先存在這台裝置','offline'); isSaving=false; });
 }
-function setBadge(m){ const el=document.getElementById('saveBadge'); if(el) el.textContent=m; }
-function scheduleSync(){ if(isRemoteUpdate) return; updateBadges(); clearTimeout(syncTimer); syncTimer=setTimeout(save,1200); }
-function saveNow(){ clearTimeout(syncTimer); save(); showToast('已儲存並同步 ✦'); }
+function setBadge(m,kind){
+  const el=document.getElementById('saveBadge'); if(!el) return;
+  el.className='save-badge'+(kind?' '+kind:'');
+  document.getElementById('saveText').textContent=m;
+}
+function scheduleSync(){
+  if(isRemoteUpdate) return;
+  updateBadges(); pending=true;
+  setBadge('編輯中，停下來會自動儲存…','saving');
+  clearTimeout(syncTimer); syncTimer=setTimeout(save,1000);
+}
+function saveNow(){ save(); showToast('已儲存並同步 ✦'); }
+// 關閉網頁、切到別的 App、按返回時，立刻把還沒存的內容存起來
+function flushSave(){ if(pending) save(); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flushSave(); });
+window.addEventListener('pagehide',flushSave);
+window.addEventListener('beforeunload',flushSave);
 
 /* ══ 基本資料 ══ */
 function formatDate(str){ if(!str) return ''; const d=new Date(str+'T00:00:00'); return `${d.getMonth()+1}月${d.getDate()}號`; }
