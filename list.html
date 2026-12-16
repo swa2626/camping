@@ -254,7 +254,11 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .iqty{width:56px;text-align:center;}
 .iunit{width:60px;text-align:center;}
 .itot{font-size:13px;color:var(--green);min-width:56px;white-space:nowrap;}
-.ibuyer{flex-basis:100%;font-size:11px;color:var(--accent);padding-left:2px;}
+.buyer-sel{font-size:12px!important;color:var(--muted);border:1px solid var(--line)!important;border-radius:12px;padding:2px 6px!important;max-width:150px;cursor:pointer;}
+.buyer-sel.set{color:#8a6a24;border-color:#d9b46a!important;background:rgba(196,150,60,.1);}
+.xrow .cb{flex-shrink:0;}
+.xrow .iname.on{text-decoration:line-through;color:#b8a88a;}
+.xrow .also{font-style:normal;font-size:11px;color:#a5752a;background:rgba(196,150,60,.14);border-radius:3px;padding:1px 6px;}
 .iadd{display:flex;gap:8px;align-items:center;margin-top:6px;}
 .iadd input{flex:1;border:none;border-bottom:1px dashed var(--accent);background:transparent;font-size:14px;padding:5px 0;min-width:0;}
 .view-seg{margin-bottom:1rem;}
@@ -470,7 +474,7 @@ function mealName(m){
 }
 
 /* ══ 資料格式（含舊資料轉換）══ */
-function blankState(){ return {ignoreSim:[],meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
+function blankState(){ return {ignoreSim:[],extras:[],meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
 function newMeal(type){ return {id:uid(),types:type?[type]:[],custom:'',dishes:[]}; }
 function newDay(){ return {id:uid(),note:'',meals:[newMeal('早餐'),newMeal('午餐'),newMeal('晚餐')]}; }
 function newDish(){ return {id:uid(),name:'',who:'',payer:'',cost:'',eaters:null,ready:false,items:[]}; }
@@ -511,6 +515,7 @@ function normalize(d){
   s.split.expenses=arr(sp.expenses).map(e=>({id:e.id||uid(),what:e.what||'',payer:e.payer||'',amount:e.amount??'',only:arr(e.only)}));
   s.split.paid=sp.paid||{};
   s.ignoreSim=arr(d.ignoreSim);
+  s.extras=arr(d.extras).map(i=>{ const it={id:i.id||uid(),text:i.text||'',qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',checked:!!i.checked}; splitQty(it); return it; });
   return s;
 }
 
@@ -677,6 +682,7 @@ function allNames(){
   state.split.members.forEach(m=>m.name.trim()&&set.add(m.name.trim()));
   state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ x.who.trim()&&set.add(x.who.trim()); x.payer.trim()&&set.add(x.payer.trim()); x.items.forEach(i=>(i.buyer||'').trim()&&set.add(i.buyer.trim())); })));
   state.split.expenses.forEach(e=>e.payer.trim()&&set.add(e.payer.trim()));
+  state.extras.forEach(i=>(i.buyer||'').trim()&&set.add(i.buyer.trim()));
   set.delete(ALL);
   return [...set];
 }
@@ -791,6 +797,20 @@ function addMemberByPrompt(){
   return n;
 }
 
+function buyerSelect(value,sameLabel,onPick){
+  const names=memberNames(), v=(value||'').trim();
+  return h('select',{class:'sel buyer-sel'+(v?' set':''),'aria-label':'誰買',onchange:e=>{
+    let x=e.target.value;
+    if(x==='__new'){ x=addMemberByPrompt()||v; }
+    onPick(x); renderAll(); scheduleSync();
+  }},
+    sameLabel?h('option',{value:'',text:sameLabel,selected:!v}):h('option',{value:'',text:'🛒 選誰買',selected:!v}),
+    ...names.map(n=>h('option',{value:n,text:'🛒 '+n+' 買',selected:v===n})),
+    (v&&v!==ALL&&!names.includes(v))?h('option',{value:v,text:'🛒 '+v+' 買',selected:true}):null,
+    h('option',{value:ALL,text:'👥 大家（現場買）',selected:v===ALL}),
+    h('option',{value:'__new',text:'✎ 新增成員…'}));
+}
+
 /* ══ 露營成員（最上面）══ */
 function renderMembersTop(){
   const c=document.getElementById('members-top'); if(!c) return; c.innerHTML='';
@@ -846,7 +866,7 @@ function buildDish(dish,meal){
       h('input',{class:'iunit','data-k':'iu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',
         oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
       h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }}),
-      overridden?h('div',{class:'ibuyer',text:`🛒 已交給 ${it.buyer} 買`}):null
+      buyerSelect(overridden?it.buyer:'', dish.who.trim()?`🛒 ${dish.who.trim()===ALL?'大家':dish.who.trim()} 買（同料理）`:'🛒 同料理的人買', x=>{ it.buyer=(x===dish.who.trim())?'':x; })
     ));
   });
   const ni=h('input',{'data-k':'ing-'+dish.id,list:'ing-dl',placeholder:'＋ 加備料（例：蛋），按 Enter',
@@ -896,6 +916,7 @@ function prepCount(){
     else { total++; if(dish.ready) done++; }
   });
   state.prep.forEach(s=>s.items.forEach(i=>{ if(i.text.trim()){ total++; if(i.checked) done++; } }));
+  state.extras.forEach(i=>{ if(i.text.trim()){ total++; if(i.checked) done++; } });
   return {total,done};
 }
 function checkRow(text,on,toggle,sub){
@@ -909,6 +930,7 @@ function allIngredients(){
     if(!it.text.trim()) return;
     out.push({it,dish:e.dish,when:e.when,buyer:buyerOf(it,e.dish),total:itemTotal(it)});
   }));
+  state.extras.forEach(it=>{ if(it.text.trim()) out.push({it,extra:true,dish:{name:'',who:''},when:'',buyer:(it.buyer||'').trim(),total:itemTotal(it)}); });
   return out;
 }
 // 把同名同單位的加起來
@@ -941,6 +963,7 @@ function similarPairs(){
 function renameIng(from,to){
   const f=normName(from);
   state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>x.items.forEach(i=>{ if(normName(i.text)===f) i.text=to; }))));
+  state.extras.forEach(i=>{ if(normName(i.text)===f) i.text=to; });
 }
 function simBox(){
   const pairs=similarPairs(); if(!pairs.length) return null;
@@ -954,6 +977,7 @@ function simBox(){
     ))));
   return box;
 }
+function srcLabel(x,withWhen){ return x.extra?'自己加的':(x.dish.name||'未命名')+(withWhen?'・'+x.when.replace(' · ',''):''); }
 function groupLabel(n){ return n===ALL?'大家一起':(n||'還沒認領'); }
 function renderPrep(){
   const c=document.getElementById('prep-container'); c.innerHTML='';
@@ -986,6 +1010,8 @@ function renderPersonView(c){
   const groups=new Map(); const add=(k,v,type)=>{ if(!groups.has(k)) groups.set(k,{ing:[],whole:[]}); groups.get(k)[type].push(v); };
   ings.forEach(x=>add(x.buyer,x,'ing'));
   dishEntries().forEach(e=>{ if(!e.dish.items.some(i=>i.text.trim())) add(e.dish.who.trim(),e,'whole'); });
+  memberNames().forEach(n=>{ if(!groups.has(n)) groups.set(n,{ing:[],whole:[]}); });
+  state.extras.forEach(it=>{ if(!it.text.trim()){ const k=(it.buyer||'').trim(); if(!groups.has(k)) groups.set(k,{ing:[],whole:[]}); } });
   const names=memberNames().filter(n=>groups.has(n));
   [...groups.keys()].forEach(k=>{ if(k&&k!==ALL&&!names.includes(k)) names.push(k); });
   const order=[...names,...(groups.has(ALL)?[ALL]:[]),...(groups.has('')?['']:[])];
@@ -1001,7 +1027,8 @@ function renderPersonView(c){
   order.forEach(name=>{
     if(prepFilter!=='全部' && prepFilter!==keyOf(name)) return;
     const g=groups.get(name);
-    const merged=mergeRows(g.ing);
+    const merged=mergeRows(g.ing.filter(x=>!x.extra));
+    const mine=state.extras.filter(i=>(i.buyer||'').trim()===name);
     let t=0,d=0;
     g.ing.forEach(x=>{ t++; if(x.it.checked) d++; }); g.whole.forEach(e=>{ t++; if(e.dish.ready) d++; });
     const card=h('div',{class:'person'},
@@ -1016,7 +1043,7 @@ function renderPersonView(c){
       body.appendChild(h('div',{class:'mini-title',text:'🛒 要買的東西'}));
       merged.forEach(gm=>{
         const on=gm.rows.every(x=>x.it.checked);
-        const from=[...new Set(gm.rows.map(x=>x.dish.name||'未命名'))].join('、');
+        const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
         const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
           .map(o=>`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`);
         body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from));
@@ -1025,6 +1052,33 @@ function renderPersonView(c){
     if(g.whole.length){
       body.appendChild(h('div',{class:'mini-title',text:'🍳 負責的菜（沒列備料）'}));
       g.whole.forEach(e=>body.appendChild(checkRow(e.dish.name||'（未填菜名）',e.dish.ready,()=>e.dish.ready=!e.dish.ready,e.when)));
+    }
+    if(mine.length){
+      body.appendChild(h('div',{class:'mini-title',text:'✍️ 自己加的'}));
+      mine.forEach(it=>{
+        const others=ings.filter(x=>x.it!==it && x.buyer!==name && normName(x.it.text)===normName(it.text) && it.text.trim());
+        body.appendChild(h('div',{class:'irow xrow'},
+          h('span',{class:'cb'+(it.checked?' on':''),role:'checkbox','aria-checked':it.checked?'true':'false',style:'cursor:pointer',onclick:()=>{ it.checked=!it.checked; renderPrep(); scheduleSync(); }}),
+          h('input',{class:'iname'+(it.checked?' on':''),'data-k':'xn-'+it.id,list:'ing-dl',value:it.text,placeholder:'要買的東西',
+            oninput:e=>{ it.text=e.target.value; scheduleSync(); },onchange:()=>{ it.text=it.text.trim(); splitQty(it); renderAll(); scheduleSync(); }}),
+          h('input',{class:'iqty','data-k':'xq-'+it.id,inputmode:'decimal',value:it.qty,placeholder:'數量',oninput:e=>{ it.qty=e.target.value; scheduleSync(); }}),
+          h('input',{class:'iunit','data-k':'xu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
+          h('button',{class:'x-btn',text:'✕','aria-label':'刪除',onclick:()=>{ state.extras.splice(state.extras.indexOf(it),1); renderAll(); scheduleSync(); }}),
+          buyerSelect(it.buyer,null,x=>{ it.buyer=x; }),
+          others.length?h('em',{class:'also',text:'⚠ '+[...new Set(others.map(o=>groupLabel(o.buyer)))].join('、')+' 也要買'}):null
+        ));
+      });
+    }
+    if(!merged.length && !g.whole.length && !mine.length) body.appendChild(h('div',{class:'hint',style:'margin:8px 0 4px',text:'還沒有要買的東西'}));
+    if(name){
+      const ni=h('input',{'data-k':'xadd-'+keyOf(name),list:'ing-dl',placeholder:'＋ 自己加要買的（例：冰塊 2包）',
+        onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); addX(); } }});
+      const addX=()=>{
+        const parts=ni.value.split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean); if(!parts.length) return;
+        parts.forEach(p=>{ const it={id:uid(),text:p,qty:'',unit:'',buyer:name,checked:false}; splitQty(it); state.extras.push(it); });
+        renderAll(); scheduleSync(); focusK('xadd-'+keyOf(name));
+      };
+      body.appendChild(h('div',{class:'iadd'},ni,h('button',{class:'btn btn-outline btn-sm',text:'加入',onclick:addX})));
     }
     card.appendChild(body); c.appendChild(card);
   });
@@ -1055,7 +1109,7 @@ function renderFoodView(c){
     buyers.forEach(b=>{
       const mine=list.filter(x=>x.buyer===b);
       const sub=mergeRows(mine).map(qtyText).join(' ＋ ');
-      const from=mine.map(x=>`${x.dish.name||'未命名'}・${x.when.replace(' · ','')}`).join('、');
+      const from=mine.map(x=>srcLabel(x,true)).join('、');
       card.appendChild(h('div',{class:'food-row'},
         h('span',{class:'who',text:b===ALL?'👥 大家':(b||'還沒認領')}),
         h('span',{class:'q',text:sub}),
@@ -1064,13 +1118,13 @@ function renderFoodView(c){
     if(dup){
       const acts=h('div',{class:'food-acts'},h('span',{class:'warn',text:`⚠ ${buyers.length} 個人都要買，交給：`}));
       buyers.filter(b=>b&&b!==ALL).forEach(b=>acts.appendChild(h('button',{class:'mini on',text:b+' 買',onclick:()=>{
-        list.forEach(x=>x.it.buyer=(x.dish.who.trim()===b?'':b)); renderAll(); scheduleSync(); showToast(`「${name}」全部交給 ${b} 買了 ✦`);
+        list.forEach(x=>x.it.buyer=(!x.extra&&x.dish.who.trim()===b?'':b)); renderAll(); scheduleSync(); showToast(`「${name}」全部交給 ${b} 買了 ✦`);
       }})));
       card.appendChild(acts);
     }
-    if(list.some(x=>(x.it.buyer||'').trim())){
+    if(list.some(x=>!x.extra&&(x.it.buyer||'').trim())){
       card.appendChild(h('div',{class:'food-acts'},h('span',{class:'hint',style:'margin:0',text:'已合併給一個人買'}),
-        h('button',{class:'add-line',style:'font-size:12px;padding:2px 6px',text:'↺ 改回各自買',onclick:()=>{ list.forEach(x=>x.it.buyer=''); renderAll(); scheduleSync(); }})));
+        h('button',{class:'add-line',style:'font-size:12px;padding:2px 6px',text:'↺ 改回各自買',onclick:()=>{ list.forEach(x=>{ if(!x.extra) x.it.buyer=''; }); renderAll(); scheduleSync(); }})));
     }
     c.appendChild(card);
   });
@@ -1153,7 +1207,7 @@ function calc(){
   return {units:list,xfers,total,missing,waiting,heads:mem.length,tentMode,unitCount:list.length};
 }
 function memberUsed(n){
-  return state.menu.some(d=>d.meals.some(ml=>ml.dishes.some(x=>x.who.trim()===n||x.payer.trim()===n||x.items.some(i=>(i.buyer||'').trim()===n))))||state.split.expenses.some(e=>e.payer.trim()===n);
+  return state.menu.some(d=>d.meals.some(ml=>ml.dishes.some(x=>x.who.trim()===n||x.payer.trim()===n||x.items.some(i=>(i.buyer||'').trim()===n))))||state.split.expenses.some(e=>e.payer.trim()===n)||state.extras.some(i=>(i.buyer||'').trim()===n);
 }
 function removeMember(m){
   const n=m.name.trim();
@@ -1316,6 +1370,7 @@ function renameMember(oldN,newN){
   if(!oldN||!newN||oldN===newN){ refreshNames(); return; }
   state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ if(x.who.trim()===oldN) x.who=newN; if(x.payer.trim()===oldN) x.payer=newN; x.items.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; }); })));
   state.split.expenses.forEach(e=>{ if(e.payer.trim()===oldN) e.payer=newN; e.only=e.only.map(n=>n===oldN?newN:n); });
+  state.extras.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; });
   refreshNames(); renderAll(); scheduleSync();
 }
 
