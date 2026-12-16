@@ -249,10 +249,10 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .irow{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line2);flex-wrap:wrap;}
 .irow input,.irow select{border:none;border-bottom:1px solid var(--line);background:transparent;font-size:14px;padding:3px 0;}
 .irow input:focus{border-bottom-color:var(--accent);}
-.iname{flex:1;min-width:70px;}
+.iname{flex:1;min-width:70px;max-width:260px;}
 .imode{font-size:12px!important;color:var(--accent);cursor:pointer;}
-.iqty{width:44px;text-align:center;}
-.iunit{width:40px;text-align:center;}
+.iqty{width:56px;text-align:center;}
+.iunit{width:60px;text-align:center;}
 .itot{font-size:13px;color:var(--green);min-width:56px;white-space:nowrap;}
 .ibuyer{flex-basis:100%;font-size:11px;color:var(--accent);padding-left:2px;}
 .iadd{display:flex;gap:8px;align-items:center;margin-top:6px;}
@@ -261,6 +261,13 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .mini-title{font-size:12px;color:var(--muted);letter-spacing:1px;margin:10px 0 2px;}
 .check-row .t{display:flex;flex-direction:column;}
 .check-row .t>span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.check-row .also{font-style:normal;font-size:11px;color:#a5752a;background:rgba(196,150,60,.14);border-radius:3px;padding:1px 6px;}
+.sim{background:#fffaf0;border:1px solid #d9b46a;border-radius:8px;padding:8px 12px;margin-bottom:1rem;}
+.sim-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;}
+.sim-row+.sim-row{border-top:1px dashed rgba(196,150,60,.4);}
+.sim-q{font-size:13px;color:#8a6a24;flex-basis:100%;}
+.sim-acts{display:flex;flex-wrap:wrap;gap:6px;}
+.sim .mini:not(.on){color:var(--brown);border-color:var(--faint);background:var(--paper);}
 .check-row .qty{font-weight:500;color:var(--green);font-size:14px;}
 .check-row.on .qty{color:#b8a88a;}
 .check-row .sub{font-size:11px;color:var(--muted);text-decoration:none;letter-spacing:.5px;}
@@ -429,6 +436,7 @@ const MEAL_TYPES = ['早餐','午餐','晚餐','宵夜','點心','其他'];
 const CN = ['一','二','三','四','五','六','七','八','九','十'];
 const WEEK = '日一二三四五六';
 const ALL = '大家';
+const UNITS=['塊','片','顆','個','包','盒','瓶','罐','條','串','公斤','斤','克','份','把','袋','支','箱','打','杯'];
 let currentTripId=null, currentREF=null, tripName='', listenerOff=null;
 let state = blankState();
 let syncTimer=null, isSaving=false, isRemoteUpdate=false, currentTab='menu', prepFilter='全部', prepView='person';
@@ -462,7 +470,7 @@ function mealName(m){
 }
 
 /* ══ 資料格式（含舊資料轉換）══ */
-function blankState(){ return {meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
+function blankState(){ return {ignoreSim:[],meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
 function newMeal(type){ return {id:uid(),types:type?[type]:[],custom:'',dishes:[]}; }
 function newDay(){ return {id:uid(),note:'',meals:[newMeal('早餐'),newMeal('午餐'),newMeal('晚餐')]}; }
 function newDish(){ return {id:uid(),name:'',who:'',payer:'',cost:'',eaters:null,ready:false,items:[]}; }
@@ -487,7 +495,7 @@ function normMeal(m){
     if(typeof d==='string') return d.trim()?Object.assign(newDish(),{name:d}):null;
     return {id:d.id||uid(),name:d.name||'',who:d.who||'',payer:d.payer||'',cost:d.cost??'',ready:!!d.ready,
       eaters:(d.eaters!=null&&d.eaters!=='')?Math.max(1,parseInt(d.eaters)||1):null,
-      items:arr(d.items).map(i=>({id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',mode:i.mode==='fixed'?'fixed':'per',buyer:i.buyer||''}))};
+      items:arr(d.items).map(i=>{ const it={id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||''}; splitQty(it); return it; })};
   }).filter(Boolean);
   return {id:m.id||uid(),types,custom,dishes};
 }
@@ -502,6 +510,7 @@ function normalize(d){
   s.split.tents=arr(sp.tents).map(t=>({id:t.id||uid(),name:t.name||''}));
   s.split.expenses=arr(sp.expenses).map(e=>({id:e.id||uid(),what:e.what||'',payer:e.payer||'',amount:e.amount??'',only:arr(e.only)}));
   s.split.paid=sp.paid||{};
+  s.ignoreSim=arr(d.ignoreSim);
   return s;
 }
 
@@ -739,23 +748,40 @@ function buildMeal(meal,day){
   return wrap;
 }
 /* ══ 數量小工具 ══ */
-const UNITS=['塊','片','顆','個','包','盒','瓶','罐','條','串','斤','克','份','把','袋','支'];
 function memberNames(){ return state.split.members.map(m=>m.name.trim()).filter(n=>n&&n!==ALL); }
 function memberCount(){ return memberNames().length; }
-function eatersOf(dish){ return dish.eaters!=null&&dish.eaters!=='' ? Number(dish.eaters) : memberCount(); }
-function itemTotal(it,dish){
-  const q=num(it.qty); if(!(q>0)) return null;
-  if(it.mode==='fixed') return q;
-  const n=eatersOf(dish); return n>0 ? q*n : null;
-}
+function itemTotal(it){ const q=num(it.qty); return q>0?q:null; }
 function fmtNum(n){ return (Math.round(n*100)/100).toString(); }
 function fmtQty(n,unit){ return n==null?'數量未填':fmtNum(n)+' '+(unit||''); }
 function buyerOf(it,dish){ return (it.buyer||'').trim()||dish.who.trim(); }
-function normName(s){ return String(s||'').replace(/\s+/g,'').toLowerCase(); }
+const SYN=[['蛋','雞蛋'],['吐司','土司'],['里肌肉','豬里肌','里肌','豬里肌肉','豬肉里肌'],['高麗菜','甘藍','包心菜'],['番茄','蕃茄'],
+  ['馬鈴薯','洋芋'],['蔥','青蔥'],['蒜頭','大蒜','蒜'],['米','白米'],['水','礦泉水','飲用水'],['冰塊','冰'],['木炭','炭','黑炭'],
+  ['牛奶','鮮奶','鮮乳'],['奶油','牛油'],['五花肉','豬五花','豬五花肉'],['雞腿','雞腿肉'],['鹽','鹽巴','食鹽'],['糖','砂糖','白糖'],
+  ['沙拉油','食用油'],['烤肉醬','bbq醬'],['泡麵','速食麵'],['衛生紙','面紙'],['香菇','鮮香菇'],['玉米','玉蜀黍']];
+const SYN_MAP=(()=>{ const m={}; SYN.forEach(g=>g.forEach(w=>m[w.toLowerCase()]=g[0])); return m; })();
+function rawName(s){ return String(s||'').replace(/\s+/g,'').toLowerCase(); }
+function normName(s){ const r=rawName(s); return SYN_MAP[r]||r; }
+function cnNum(t){
+  if(/^\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+  if(t==='半') return 0.5;
+  const d={'零':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(t.length===1&&t in d) return d[t];
+  const m=t.match(/^([一二兩三四五六七八九]?)十([一二三四五六七八九]?)$/);
+  if(m) return (m[1]?d[m[1]]:1)*10+(m[2]?d[m[2]]:0);
+  return null;
+}
+// 「蛋三盒」「吐司1條」→ 蛋｜3｜盒
+function splitQty(it){
+  if(String(it.qty??'').trim()||String(it.unit||'').trim()) return;
+  const re=new RegExp('^(.+?)\\s*([0-9.]+|[一二兩三四五六七八九十半]+)\\s*('+UNITS.join('|')+')$');
+  const m=String(it.text||'').trim().match(re); if(!m) return;
+  const n=cnNum(m[2]); if(n==null||!m[1].trim()) return;
+  it.text=m[1].trim(); it.qty=String(n); it.unit=m[3];
+}
 function refreshIngNames(){
   const dl=document.getElementById('ing-dl'); if(!dl) return; dl.innerHTML='';
-  const set=new Set(); state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>x.items.forEach(i=>i.text.trim()&&set.add(i.text.trim())))));
-  [...set].forEach(n=>dl.appendChild(h('option',{value:n})));
+  const seen=new Map(); state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>x.items.forEach(i=>{ const t=i.text.trim(); if(t&&!seen.has(normName(t))) seen.set(normName(t),t); }))));
+  [...seen.values()].forEach(n=>dl.appendChild(h('option',{value:n})));
 }
 function addMemberByPrompt(){
   const n=(prompt('新成員的名字：')||'').trim();
@@ -794,7 +820,6 @@ function renderMembersTop(){
 
 /* ══ 一道菜 ══ */
 function buildDish(dish,meal){
-  const N=memberCount(), eat=eatersOf(dish), custom=dish.eaters!=null&&dish.eaters!=='';
   // 誰準備：下拉選單
   const names=memberNames();
   const whoSel=h('select',{class:'sel who-sel'+(dish.who?'':' empty'),'data-k':'who-'+dish.id,'aria-label':'誰準備',onchange:e=>{
@@ -809,31 +834,17 @@ function buildDish(dish,meal){
     h('option',{value:ALL,text:'👥 大家（現場買、再分錢）',selected:dish.who.trim()===ALL}),
     h('option',{value:'__new',text:'✎ 新增成員…'})
   );
-  // 幾人吃
-  const eatBox=h('span',{class:'pill eat'},h('span',{text:'🍽'}),
-    h('div',{class:'stepper'},
-      h('button',{text:'−','aria-label':'少一人',onclick:()=>{ dish.eaters=Math.max(1,eat-1); renderAll(); scheduleSync(); }}),
-      h('span',{text:N||custom?`${eat} 人吃`:'? 人吃'}),
-      h('button',{text:'＋','aria-label':'多一人',onclick:()=>{ dish.eaters=eat+1; renderAll(); scheduleSync(); }})
-    ),
-    custom&&N?h('button',{class:'reset',text:'↺全部',title:'改回全部人',onclick:()=>{ dish.eaters=null; renderAll(); scheduleSync(); }}):null
-  );
   // 備料
-  const ingWrap=h('div',{class:'ing2'},h('div',{class:'ing-label',text:'🥕 備料（每人份會自動乘以人數）'}));
+  const ingWrap=h('div',{class:'ing2'},h('div',{class:'ing-label',text:'🥕 備料（食材｜數量｜單位）'}));
   dish.items.forEach(it=>{
-    const tot=itemTotal(it,dish);
     const overridden=(it.buyer||'').trim() && it.buyer.trim()!==dish.who.trim();
-    const totEl=h('span',{class:'itot',text:tot==null?'':'= '+fmtQty(tot,it.unit)});
     ingWrap.appendChild(h('div',{class:'irow'},
       h('input',{class:'iname','data-k':'in-'+it.id,list:'ing-dl',value:it.text,placeholder:'食材',
-        oninput:e=>{ it.text=e.target.value; scheduleSync(); },onchange:()=>{ it.text=it.text.trim(); refreshIngNames(); }}),
-      h('select',{class:'imode','aria-label':'算法',onchange:e=>{ it.mode=e.target.value; renderMenu(); scheduleSync(); }},
-        h('option',{value:'per',text:'每人',selected:it.mode!=='fixed'}),h('option',{value:'fixed',text:'固定',selected:it.mode==='fixed'})),
+        oninput:e=>{ it.text=e.target.value; scheduleSync(); },onchange:()=>{ it.text=it.text.trim(); splitQty(it); renderAll(); scheduleSync(); }}),
       h('input',{class:'iqty','data-k':'iq-'+it.id,inputmode:'decimal',value:it.qty,placeholder:'數量',
-        oninput:e=>{ it.qty=e.target.value; scheduleSync(); const t=itemTotal(it,dish); totEl.textContent=t==null?'':'= '+fmtQty(t,it.unit); }}),
+        oninput:e=>{ it.qty=e.target.value; scheduleSync(); }}),
       h('input',{class:'iunit','data-k':'iu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',
-        oninput:e=>{ it.unit=e.target.value; scheduleSync(); const t=itemTotal(it,dish); totEl.textContent=t==null?'':'= '+fmtQty(t,it.unit); }}),
-      totEl,
+        oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
       h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }}),
       overridden?h('div',{class:'ibuyer',text:`🛒 已交給 ${it.buyer} 買`}):null
     ));
@@ -844,7 +855,7 @@ function buildDish(dish,meal){
     const parts=ni.value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
     if(!parts.length) return;
     let last=null;
-    parts.forEach(p=>{ last={id:uid(),text:p,qty:'',unit:'',mode:'per',buyer:'',checked:false}; dish.items.push(last); });
+    parts.forEach(p=>{ last={id:uid(),text:p,qty:'',unit:'',buyer:'',checked:false}; splitQty(last); dish.items.push(last); });
     ni.value=''; refreshIngNames(); renderAll(); scheduleSync();
     focusK(parts.length===1?'iq-'+last.id:'ing-'+dish.id);
   };
@@ -861,7 +872,6 @@ function buildDish(dish,meal){
     ),
     h('div',{class:'dish-meta'},
       h('label',{class:'pill'},h('span',{text:'👤'}),whoSel),
-      eatBox,
       h('label',{class:'pill'},h('span',{text:'$ 花費'}),
         h('input',{'data-k':'cost-'+dish.id,inputmode:'numeric',value:dish.cost,placeholder:'買完再填',
           oninput:e=>{ dish.cost=e.target.value; scheduleSync(); }}))
@@ -897,7 +907,7 @@ function allIngredients(){
   const out=[];
   dishEntries().forEach(e=>e.dish.items.forEach(it=>{
     if(!it.text.trim()) return;
-    out.push({it,dish:e.dish,when:e.when,buyer:buyerOf(it,e.dish),total:itemTotal(it,e.dish)});
+    out.push({it,dish:e.dish,when:e.when,buyer:buyerOf(it,e.dish),total:itemTotal(it)});
   }));
   return out;
 }
@@ -906,15 +916,43 @@ function mergeRows(list){
   const m=new Map();
   list.forEach(x=>{
     const k=normName(x.it.text)+'|'+normName(x.it.unit);
-    if(!m.has(k)) m.set(k,{name:x.it.text.trim(),unit:x.it.unit.trim(),total:0,unknown:false,rows:[]});
+    if(!m.has(k)) m.set(k,{name:displayName(x.it.text),unit:x.it.unit.trim(),total:0,unknown:false,rows:[]});
     const g=m.get(k); g.rows.push(x);
     if(x.total==null) g.unknown=true; else g.total+=x.total;
   });
   return [...m.values()];
 }
+function displayName(t){ const n=normName(t); return SYN_MAP[rawName(t)]?n:String(t).trim(); }
 function qtyText(g){
   if(g.unknown && !g.total) return '數量未填';
   return fmtNum(g.total)+' '+g.unit+(g.unknown?'（還有沒填數量的）':'');
+}
+function similarPairs(){
+  const names=new Map();
+  allIngredients().forEach(x=>{ const k=normName(x.it.text); if(!names.has(k)) names.set(k,displayName(x.it.text)); });
+  const ks=[...names.keys()], out=[], ign=new Set(state.ignoreSim);
+  for(let i=0;i<ks.length;i++) for(let j=0;j<ks.length;j++){
+    const a=ks[i],b=ks[j]; if(i===j||a.length>=b.length||!b.includes(a)) continue;
+    const key=[a,b].sort().join('|'); if(ign.has(key)) continue;
+    out.push({a:names.get(a),b:names.get(b),key});
+  }
+  return out;
+}
+function renameIng(from,to){
+  const f=normName(from);
+  state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>x.items.forEach(i=>{ if(normName(i.text)===f) i.text=to; }))));
+}
+function simBox(){
+  const pairs=similarPairs(); if(!pairs.length) return null;
+  const box=h('div',{class:'sim'});
+  pairs.forEach(p=>box.appendChild(h('div',{class:'sim-row'},
+    h('span',{class:'sim-q',text:`⚠ 「${p.a}」和「${p.b}」是同一樣嗎？`}),
+    h('span',{class:'sim-acts'},
+      h('button',{class:'mini on',text:`合併成「${p.a}」`,onclick:()=>{ renameIng(p.b,p.a); renderAll(); scheduleSync(); showToast('已合併 ✦'); }}),
+      h('button',{class:'mini on',text:`合併成「${p.b}」`,onclick:()=>{ renameIng(p.a,p.b); renderAll(); scheduleSync(); showToast('已合併 ✦'); }}),
+      h('button',{class:'mini',text:'不是同一樣',onclick:()=>{ state.ignoreSim.push(p.key); renderPrep(); scheduleSync(); }})
+    ))));
+  return box;
 }
 function groupLabel(n){ return n===ALL?'大家一起':(n||'還沒認領'); }
 function renderPrep(){
@@ -931,6 +969,7 @@ function renderPrep(){
       h('button',{class:prepView==='person'?'on':'',onclick:()=>{ prepView='person'; renderPrep(); }},'👤 依人看',h('small',{text:'每個人要買什麼'})),
       h('button',{class:prepView==='food'?'on':'',onclick:()=>{ prepView='food'; renderPrep(); }},'🧾 依食材看',h('small',{text:'採購總表・避免重複買'}))
     ));
+    const sb=simBox(); if(sb) c.appendChild(sb);
     if(prepView==='food') renderFoodView(c); else renderPersonView(c);
   }
 
@@ -978,7 +1017,9 @@ function renderPersonView(c){
       merged.forEach(gm=>{
         const on=gm.rows.every(x=>x.it.checked);
         const from=[...new Set(gm.rows.map(x=>x.dish.name||'未命名'))].join('、');
-        body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)})),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from));
+        const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
+          .map(o=>`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`);
+        body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from));
       });
     }
     if(g.whole.length){
@@ -1000,7 +1041,7 @@ function renderFoodView(c){
   const dupCount=groups.filter(g=>new Set(g.map(x=>x.buyer)).size>1).length;
   c.appendChild(h('div',{class:'hint',text:dupCount?`⚠ 有 ${dupCount} 樣東西不只一個人要買，排在最上面，可以交給一個人買就好`:'✓ 沒有重複要買的東西'}));
   groups.forEach(list=>{
-    const name=list[0].it.text.trim();
+    const name=displayName(list[0].it.text);
     const units=mergeRows(list.map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:name})})));
     const totalTxt=units.map(qtyText).join(' ＋ ');
     const buyers=[...new Set(list.map(x=>x.buyer))];
