@@ -233,6 +233,48 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .pill.need span{color:#8a6a24;}
 .waiting{background:rgba(196,150,60,.12);color:#8a6a24;border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.6;margin-bottom:10px;}
 .waiting small{font-size:11px;}
+.members-top label{display:flex;align-items:center;gap:8px;}
+.members-top .cnt{font-size:11px;color:var(--accent);letter-spacing:1px;}
+.mem-add-box{display:inline-flex;align-items:center;gap:6px;}
+.mem-add{border:none;border-bottom:1px dashed var(--accent);background:transparent;font-size:14px;padding:4px 0;width:170px;}
+.who-sel{border:none;background:transparent;padding:2px 0;max-width:130px;font-size:13px;}
+.who-sel.empty{color:var(--red);}
+.pill.eat{padding:1px 4px 1px 10px;}
+.pill.eat .stepper{border:none;}
+.pill.eat .stepper button{width:24px;height:24px;}
+.pill.eat .stepper span{min-width:48px;font-size:13px;}
+.reset{border:none;background:none;color:var(--accent);font-size:11px;cursor:pointer;padding:0 4px;}
+.ing2{margin-top:10px;}
+.ing2 .ing-label{margin-bottom:4px;}
+.irow{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line2);flex-wrap:wrap;}
+.irow input,.irow select{border:none;border-bottom:1px solid var(--line);background:transparent;font-size:14px;padding:3px 0;}
+.irow input:focus{border-bottom-color:var(--accent);}
+.iname{flex:1;min-width:70px;}
+.imode{font-size:12px!important;color:var(--accent);cursor:pointer;}
+.iqty{width:44px;text-align:center;}
+.iunit{width:40px;text-align:center;}
+.itot{font-size:13px;color:var(--green);min-width:56px;white-space:nowrap;}
+.ibuyer{flex-basis:100%;font-size:11px;color:var(--accent);padding-left:2px;}
+.iadd{display:flex;gap:8px;align-items:center;margin-top:6px;}
+.iadd input{flex:1;border:none;border-bottom:1px dashed var(--accent);background:transparent;font-size:14px;padding:5px 0;min-width:0;}
+.view-seg{margin-bottom:1rem;}
+.mini-title{font-size:12px;color:var(--muted);letter-spacing:1px;margin:10px 0 2px;}
+.check-row .t{display:flex;flex-direction:column;}
+.check-row .t>span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.check-row .qty{font-weight:500;color:var(--green);font-size:14px;}
+.check-row.on .qty{color:#b8a88a;}
+.check-row .sub{font-size:11px;color:var(--muted);text-decoration:none;letter-spacing:.5px;}
+.food{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px;}
+.food.dup{border-color:#d9b46a;background:#fffaf0;}
+.food-head{display:flex;align-items:center;gap:10px;}
+.food-name{font-size:16px;font-weight:500;color:var(--brown);letter-spacing:1px;flex:1;}
+.food-name.done{text-decoration:line-through;color:#b8a88a;}
+.food-total{font-size:14px;color:var(--green);font-weight:500;}
+.food-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 0 2px 30px;font-size:13px;}
+.food-row .who{color:var(--brown);min-width:52px;}
+.food-row .q{color:var(--ink);}
+.food-row small{flex-basis:100%;font-size:11px;color:var(--muted);}
+.food-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-left:30px;}
 .actions{display:flex;gap:10px;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line);}
 .actions .btn{flex:1;}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--brown);color:var(--paper);padding:10px 18px;border-radius:20px;font-size:13px;letter-spacing:1px;opacity:0;transition:all .3s;pointer-events:none;z-index:20;max-width:90vw;text-align:center;}
@@ -264,6 +306,12 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   .day-head{padding:10px 12px;}
   .day-body{padding:4px 12px 8px;}
   .pill input{width:72px;}
+  .mem-add{width:140px;}
+  .dish-meta{gap:6px;}
+  .who-sel{max-width:96px;}
+  .pill.eat .stepper span{min-width:40px;}
+  .pill{padding:3px 8px;}
+  .itot{min-width:0;}
   .ing-add input{width:110px;}
   .share-box{flex-direction:column;align-items:stretch;}
   .meal-head{flex-wrap:wrap;gap:4px;}
@@ -306,19 +354,19 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   <details class="guide" id="guide">
     <summary>📖 第一次來？看怎麼填（30 秒）<span class="arrow">▼</span></summary>
     <ol>
-      <li><div>在 <b>菜單規劃</b> 找到你負責的那一餐，點選餐別（可以複選，例如晚餐＋宵夜），按「＋ 新增菜色」填菜名</div></li>
-      <li><div>在菜色下面填 <b>👤 誰準備</b>（你的名字；到營區現場買的選「大家」），再把要帶的 <b>備料</b> 一樣一樣加進去</div></li>
-      <li><div>買完東西，在 <b>$ 花費</b> 填上金額</div></li>
-      <li><div>到 <b>準備清單</b> 點自己的名字，就能看到你要準備什麼，備好就打勾 ✓</div></li>
-      <li><div>最後到 <b>分帳</b> 看每個人要付多少、轉給誰</div></li>
+      <li><div>先在上面的 <b>露營成員</b> 加入一起去的人（加一次就好，後面都用這份名單）</div></li>
+      <li><div>到 <b>菜單規劃</b> 找你負責的那一餐，點選餐別（可以複選，例如晚餐＋宵夜），按「＋ 新增菜色」填菜名</div></li>
+      <li><div>在 <b>👤</b> 選誰準備（到營區現場買的選「大家」），用 ＋／－ 調整 <b>幾人吃</b></div></li>
+      <li><div>加 <b>備料</b> 和數量：選「每人」會自動乘以人數，例如蛋每人 2 顆 × 4 人 = 8 顆；不看人數的選「固定」</div></li>
+      <li><div>到 <b>準備清單</b> 點自己的名字，看要買什麼、買多少；切到「依食材看」可以檢查有沒有人重複買</div></li>
+      <li><div>買完在菜色填 <b>$ 花費</b>，最後到 <b>分帳</b> 看每個人要付多少、轉給誰</div></li>
     </ol>
   </details>
 
   <div class="meta-wrap">
-    <div class="grid2">
-      <div class="field"><label>地　點</label><input type="text" id="f-loc" placeholder="武陵農場" oninput="scheduleSync()"/></div>
-      <div class="field"><label>人　數</label><input type="text" id="f-ppl" placeholder="6 人" oninput="scheduleSync()"/></div>
-    </div>
+    <div class="field" style="margin-bottom:14px"><label>地　點</label><input type="text" id="f-loc" placeholder="武陵農場" oninput="scheduleSync()"/></div>
+    <div class="field members-top" id="members-top"></div>
+    <input type="hidden" id="f-ppl"/>
     <div class="grid2" style="margin-bottom:8px">
       <div class="field"><label>開始日期</label><input type="date" id="f-start" oninput="onDateChange()"/></div>
       <div class="field"><label>結束日期</label><input type="date" id="f-end" oninput="onDateChange()"/></div>
@@ -364,6 +412,8 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 </div>
 <datalist id="names-dl"></datalist>
 <datalist id="payer-dl"></datalist>
+<datalist id="ing-dl"></datalist>
+<datalist id="unit-dl"></datalist>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -381,7 +431,7 @@ const WEEK = '日一二三四五六';
 const ALL = '大家';
 let currentTripId=null, currentREF=null, tripName='', listenerOff=null;
 let state = blankState();
-let syncTimer=null, isSaving=false, isRemoteUpdate=false, currentTab='menu', prepFilter='全部';
+let syncTimer=null, isSaving=false, isRemoteUpdate=false, currentTab='menu', prepFilter='全部', prepView='person';
 
 function uid(){ return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function arr(x){ if(!x) return []; return (Array.isArray(x)?x:Object.values(x)).filter(v=>v!=null); }
@@ -415,7 +465,7 @@ function mealName(m){
 function blankState(){ return {meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
 function newMeal(type){ return {id:uid(),types:type?[type]:[],custom:'',dishes:[]}; }
 function newDay(){ return {id:uid(),note:'',meals:[newMeal('早餐'),newMeal('午餐'),newMeal('晚餐')]}; }
-function newDish(){ return {id:uid(),name:'',who:'',payer:'',cost:'',ready:false,items:[]}; }
+function newDish(){ return {id:uid(),name:'',who:'',payer:'',cost:'',eaters:null,ready:false,items:[]}; }
 function defaultState(){
   const s=blankState();
   s.menu=[newDay(),newDay(),newDay()];
@@ -435,8 +485,9 @@ function normMeal(m){
   types=MEAL_TYPES.filter(x=>types.includes(x));
   const dishes=arr(m.dishes).map(d=>{
     if(typeof d==='string') return d.trim()?Object.assign(newDish(),{name:d}):null;
-    return {id:d.id||uid(),name:d.name||'',who:(d.who||'').trim()==='大家們'?ALL:(d.who||''),payer:d.payer||'',cost:d.cost??'',ready:!!d.ready,
-      items:arr(d.items).map(i=>({id:i.id||uid(),text:i.text||'',checked:!!i.checked}))};
+    return {id:d.id||uid(),name:d.name||'',who:d.who||'',payer:d.payer||'',cost:d.cost??'',ready:!!d.ready,
+      eaters:(d.eaters!=null&&d.eaters!=='')?Math.max(1,parseInt(d.eaters)||1):null,
+      items:arr(d.items).map(i=>({id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',mode:i.mode==='fixed'?'fixed':'per',buyer:i.buyer||''}))};
   }).filter(Boolean);
   return {id:m.id||uid(),types,custom,dishes};
 }
@@ -579,12 +630,12 @@ function onDateChange(){
   if(!isRemoteUpdate){ renderMenuHeadsOnly(); scheduleSync(); }
 }
 function applyMeta(){
-  ['start','end','loc','ppl'].forEach(k=>{ const el=document.getElementById('f-'+k); if(document.activeElement!==el) el.value=state.meta[k]||''; });
+  ['start','end','loc'].forEach(k=>{ const el=document.getElementById('f-'+k); if(document.activeElement!==el) el.value=state.meta[k]||''; });
   const s=state.meta.start,e=state.meta.end,disp=document.getElementById('date-display');
   if(s&&e){ const n=Math.round((new Date(e)-new Date(s))/86400000)+1; disp.textContent=n>0?`${formatDate(s)} 至 ${formatDate(e)}，${n} 天 ${n-1} 夜`:'請確認結束日期'; }
   else disp.textContent=s?formatDate(s):'';
 }
-function collectMeta(){ ['start','end','loc','ppl'].forEach(k=>state.meta[k]=document.getElementById('f-'+k).value); }
+function collectMeta(){ ['start','end','loc'].forEach(k=>state.meta[k]=document.getElementById('f-'+k).value); const n=memberCount(); state.meta.ppl=n?n+' 人':''; }
 
 /* ══ 分頁 ══ */
 function switchTab(tab){
@@ -597,7 +648,8 @@ function switchTab(tab){
 function renderAll(keepFocus){
   const ae=document.activeElement, k=ae&&ae.dataset?ae.dataset.k:null;
   let pos=null; try{ pos=ae.selectionStart; }catch(e){}
-  refreshNames(); renderMenu(); renderPrep(); renderSplit(); updateBadges();
+  if(syncMembers() && !isRemoteUpdate) scheduleSync();
+  refreshNames(); refreshIngNames(); renderMembersTop(); renderMenu(); renderPrep(); renderSplit(); updateBadges();
   if(keepFocus && k) focusK(k,pos);
 }
 function focusK(k,pos){
@@ -614,7 +666,7 @@ function updateBadges(){
 function allNames(){
   const set=new Set();
   state.split.members.forEach(m=>m.name.trim()&&set.add(m.name.trim()));
-  state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ x.who.trim()&&set.add(x.who.trim()); x.payer.trim()&&set.add(x.payer.trim()); })));
+  state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ x.who.trim()&&set.add(x.who.trim()); x.payer.trim()&&set.add(x.payer.trim()); x.items.forEach(i=>(i.buyer||'').trim()&&set.add(i.buyer.trim())); })));
   state.split.expenses.forEach(e=>e.payer.trim()&&set.add(e.payer.trim()));
   set.delete(ALL);
   return [...set];
@@ -622,7 +674,7 @@ function allNames(){
 function syncMembers(){
   const have=new Set(state.split.members.map(m=>m.name.trim()));
   let added=false;
-  allNames().forEach(n=>{ if(!have.has(n)){ state.split.members.push({id:uid(),name:n,tent:'',n:1}); added=true; } });
+  allNames().forEach(n=>{ if(!have.has(n)){ state.split.members.push({id:uid(),name:n,tent:''}); added=true; } });
   return added;
 }
 function refreshNames(){
@@ -630,6 +682,7 @@ function refreshNames(){
   dl.appendChild(h('option',{value:ALL,label:'👥 大家一起（現場買、到時候再付）'}));
   allNames().forEach(n=>dl.appendChild(h('option',{value:n})));
   const pl=document.getElementById('payer-dl'); if(pl){ pl.innerHTML=''; allNames().forEach(n=>pl.appendChild(h('option',{value:n}))); }
+  const ul=document.getElementById('unit-dl'); if(ul&&!ul.children.length) UNITS.forEach(u=>ul.appendChild(h('option',{value:u})));
 }
 
 /* ══ 菜單規劃 ══ */
@@ -685,28 +738,117 @@ function buildMeal(meal,day){
   }}));
   return wrap;
 }
-function buildDish(dish,meal){
-  const ingWrap=h('div',{class:'ing'},h('span',{class:'ing-label',text:'🥕 備料：'}));
-  dish.items.forEach(it=>ingWrap.appendChild(h('span',{class:'tag'},it.text,
-    h('button',{text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderMenu(); scheduleSync(); }}))));
-  const addBox=h('span',{class:'ing-add'});
-  const addIt=(keepFocus)=>{
-    const parts=inp.value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
-    if(!parts.length) return;
-    parts.forEach(p=>dish.items.push({id:uid(),text:p,checked:false}));
-    inp.value=''; renderMenu(); scheduleSync();
-    if(keepFocus) focusK('ing-'+dish.id);
+/* ══ 數量小工具 ══ */
+const UNITS=['塊','片','顆','個','包','盒','瓶','罐','條','串','斤','克','份','把','袋','支'];
+function memberNames(){ return state.split.members.map(m=>m.name.trim()).filter(n=>n&&n!==ALL); }
+function memberCount(){ return memberNames().length; }
+function eatersOf(dish){ return dish.eaters!=null&&dish.eaters!=='' ? Number(dish.eaters) : memberCount(); }
+function itemTotal(it,dish){
+  const q=num(it.qty); if(!(q>0)) return null;
+  if(it.mode==='fixed') return q;
+  const n=eatersOf(dish); return n>0 ? q*n : null;
+}
+function fmtNum(n){ return (Math.round(n*100)/100).toString(); }
+function fmtQty(n,unit){ return n==null?'數量未填':fmtNum(n)+' '+(unit||''); }
+function buyerOf(it,dish){ return (it.buyer||'').trim()||dish.who.trim(); }
+function normName(s){ return String(s||'').replace(/\s+/g,'').toLowerCase(); }
+function refreshIngNames(){
+  const dl=document.getElementById('ing-dl'); if(!dl) return; dl.innerHTML='';
+  const set=new Set(); state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>x.items.forEach(i=>i.text.trim()&&set.add(i.text.trim())))));
+  [...set].forEach(n=>dl.appendChild(h('option',{value:n})));
+}
+function addMemberByPrompt(){
+  const n=(prompt('新成員的名字：')||'').trim();
+  if(!n) return null;
+  if(n===ALL){ showToast('「大家」不用加，直接加每個人的名字'); return null; }
+  if(!state.split.members.some(m=>m.name.trim()===n)) state.split.members.push({id:uid(),name:n,tent:''});
+  return n;
+}
+
+/* ══ 露營成員（最上面）══ */
+function renderMembersTop(){
+  const c=document.getElementById('members-top'); if(!c) return; c.innerHTML='';
+  const sp=state.split, n=memberCount();
+  c.appendChild(h('label',{},'露營成員',h('span',{class:'cnt',text:n?`共 ${n} 人`:''})));
+  const wrap=h('div',{class:'people'});
+  sp.members.forEach(m=>wrap.appendChild(h('span',{class:'person-chip'},
+    h('input',{'data-k':'mn-'+m.id,value:m.name,size:Math.max(2,m.name.length+1),'aria-label':'成員名字',
+      onfocus:e=>e.target.dataset.old=m.name.trim(),
+      oninput:e=>{ m.name=e.target.value; e.target.size=Math.max(2,m.name.length+1); scheduleSync(); },
+      onchange:e=>renameMember(e.target.dataset.old||'',m.name.trim())}),
+    h('button',{class:'x-btn',text:'✕',title:'移除',onclick:()=>removeMember(m)}))));
+  const ni=h('input',{class:'mem-add','data-k':'mem-add',placeholder:'＋ 輸入名字，按 Enter',
+    onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); add(); } }});
+  const add=()=>{
+    const v=ni.value.split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);
+    if(!v.length) return;
+    let dup=false;
+    v.forEach(x=>{ if(x===ALL) return; if(sp.members.some(m=>m.name.trim()===x)) dup=true; else sp.members.push({id:uid(),name:x,tent:''}); });
+    if(dup) showToast('有名字重複了，已略過');
+    renderAll(); scheduleSync(); focusK('mem-add');
   };
-  const inp=h('input',{'data-k':'ing-'+dish.id,placeholder:'＋ 加備料，按 Enter',
-    oninput:()=>addBox.classList.toggle('typing',!!inp.value.trim()),
-    onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); addIt(true); } },
-    onblur:()=>{ if(inp.value.trim()) setTimeout(()=>{
-      const ae=document.activeElement, k=ae&&ae.dataset?ae.dataset.k:null;
-      addIt(false); if(k) focusK(k);
-    },0); }});
-  addBox.appendChild(inp);
-  addBox.appendChild(h('button',{text:'加入',onmousedown:e=>e.preventDefault(),onclick:()=>addIt(true)}));
-  ingWrap.appendChild(addBox);
+  wrap.appendChild(h('span',{class:'mem-add-box'},ni,h('button',{class:'btn btn-outline btn-sm',text:'加入',onclick:add})));
+  c.appendChild(wrap);
+  if(!n) c.appendChild(h('div',{class:'hint',style:'margin:4px 0 0',text:'先把一起去的人加進來，後面「誰準備」和分帳都會用這份名單'}));
+}
+
+/* ══ 一道菜 ══ */
+function buildDish(dish,meal){
+  const N=memberCount(), eat=eatersOf(dish), custom=dish.eaters!=null&&dish.eaters!=='';
+  // 誰準備：下拉選單
+  const names=memberNames();
+  const whoSel=h('select',{class:'sel who-sel'+(dish.who?'':' empty'),'data-k':'who-'+dish.id,'aria-label':'誰準備',onchange:e=>{
+    const v=e.target.value;
+    if(v==='__new'){ const n=addMemberByPrompt(); if(n) dish.who=n; }
+    else dish.who=v;
+    renderAll(); scheduleSync();
+  }},
+    h('option',{value:'',text:'選擇誰準備'}),
+    ...names.map(n=>h('option',{value:n,text:n,selected:dish.who.trim()===n})),
+    (dish.who.trim() && dish.who.trim()!==ALL && !names.includes(dish.who.trim()))?h('option',{value:dish.who,text:dish.who,selected:true}):null,
+    h('option',{value:ALL,text:'👥 大家（現場買、再分錢）',selected:dish.who.trim()===ALL}),
+    h('option',{value:'__new',text:'✎ 新增成員…'})
+  );
+  // 幾人吃
+  const eatBox=h('span',{class:'pill eat'},h('span',{text:'🍽'}),
+    h('div',{class:'stepper'},
+      h('button',{text:'−','aria-label':'少一人',onclick:()=>{ dish.eaters=Math.max(1,eat-1); renderAll(); scheduleSync(); }}),
+      h('span',{text:N||custom?`${eat} 人吃`:'? 人吃'}),
+      h('button',{text:'＋','aria-label':'多一人',onclick:()=>{ dish.eaters=eat+1; renderAll(); scheduleSync(); }})
+    ),
+    custom&&N?h('button',{class:'reset',text:'↺全部',title:'改回全部人',onclick:()=>{ dish.eaters=null; renderAll(); scheduleSync(); }}):null
+  );
+  // 備料
+  const ingWrap=h('div',{class:'ing2'},h('div',{class:'ing-label',text:'🥕 備料（每人份會自動乘以人數）'}));
+  dish.items.forEach(it=>{
+    const tot=itemTotal(it,dish);
+    const overridden=(it.buyer||'').trim() && it.buyer.trim()!==dish.who.trim();
+    const totEl=h('span',{class:'itot',text:tot==null?'':'= '+fmtQty(tot,it.unit)});
+    ingWrap.appendChild(h('div',{class:'irow'},
+      h('input',{class:'iname','data-k':'in-'+it.id,list:'ing-dl',value:it.text,placeholder:'食材',
+        oninput:e=>{ it.text=e.target.value; scheduleSync(); },onchange:()=>{ it.text=it.text.trim(); refreshIngNames(); }}),
+      h('select',{class:'imode','aria-label':'算法',onchange:e=>{ it.mode=e.target.value; renderMenu(); scheduleSync(); }},
+        h('option',{value:'per',text:'每人',selected:it.mode!=='fixed'}),h('option',{value:'fixed',text:'固定',selected:it.mode==='fixed'})),
+      h('input',{class:'iqty','data-k':'iq-'+it.id,inputmode:'decimal',value:it.qty,placeholder:'數量',
+        oninput:e=>{ it.qty=e.target.value; scheduleSync(); const t=itemTotal(it,dish); totEl.textContent=t==null?'':'= '+fmtQty(t,it.unit); }}),
+      h('input',{class:'iunit','data-k':'iu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',
+        oninput:e=>{ it.unit=e.target.value; scheduleSync(); const t=itemTotal(it,dish); totEl.textContent=t==null?'':'= '+fmtQty(t,it.unit); }}),
+      totEl,
+      h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }}),
+      overridden?h('div',{class:'ibuyer',text:`🛒 已交給 ${it.buyer} 買`}):null
+    ));
+  });
+  const ni=h('input',{'data-k':'ing-'+dish.id,list:'ing-dl',placeholder:'＋ 加備料（例：蛋），按 Enter',
+    onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); addIt(); } }});
+  const addIt=()=>{
+    const parts=ni.value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
+    if(!parts.length) return;
+    let last=null;
+    parts.forEach(p=>{ last={id:uid(),text:p,qty:'',unit:'',mode:'per',buyer:'',checked:false}; dish.items.push(last); });
+    ni.value=''; refreshIngNames(); renderAll(); scheduleSync();
+    focusK(parts.length===1?'iq-'+last.id:'ing-'+dish.id);
+  };
+  ingWrap.appendChild(h('div',{class:'iadd'},ni,h('button',{class:'btn btn-outline btn-sm',text:'加入',onclick:addIt})));
 
   return h('div',{class:'dish'},
     h('div',{class:'dish-top'},
@@ -718,10 +860,8 @@ function buildDish(dish,meal){
       }})
     ),
     h('div',{class:'dish-meta'},
-      h('label',{class:'pill'},h('span',{text:'👤 誰準備'}),
-        h('input',{'data-k':'who-'+dish.id,list:'names-dl',value:dish.who,placeholder:'名字或「大家」',
-          oninput:e=>{ dish.who=e.target.value; scheduleSync(); },
-          onchange:()=>{ dish.who=dish.who.trim(); refreshNames(); }})),
+      h('label',{class:'pill'},h('span',{text:'👤'}),whoSel),
+      eatBox,
       h('label',{class:'pill'},h('span',{text:'$ 花費'}),
         h('input',{'data-k':'cost-'+dish.id,inputmode:'numeric',value:dish.cost,placeholder:'買完再填',
           oninput:e=>{ dish.cost=e.target.value; scheduleSync(); }}))
@@ -742,17 +882,41 @@ function dishEntries(){
 function prepCount(){
   let total=0,done=0;
   dishEntries().forEach(({dish})=>{
-    if(dish.items.length) dish.items.forEach(i=>{ total++; if(i.checked) done++; });
+    if(dish.items.length) dish.items.forEach(i=>{ if(!i.text.trim()) return; total++; if(i.checked) done++; });
     else { total++; if(dish.ready) done++; }
   });
   state.prep.forEach(s=>s.items.forEach(i=>{ if(i.text.trim()){ total++; if(i.checked) done++; } }));
   return {total,done};
 }
-function checkRow(text,on,toggle){
-  const row=h('div',{class:'check-row'+(on?' on':''),role:'checkbox','aria-checked':on?'true':'false',onclick:()=>{ toggle(); renderPrep(); scheduleSync(); }},
-    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t',text}));
-  return row;
+function checkRow(text,on,toggle,sub){
+  return h('div',{class:'check-row'+(on?' on':''),role:'checkbox','aria-checked':on?'true':'false',onclick:()=>{ toggle(); renderPrep(); scheduleSync(); }},
+    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t'},text,sub?h('small',{class:'sub',text:sub}):null));
 }
+// 所有食材（含算好的數量、誰買）
+function allIngredients(){
+  const out=[];
+  dishEntries().forEach(e=>e.dish.items.forEach(it=>{
+    if(!it.text.trim()) return;
+    out.push({it,dish:e.dish,when:e.when,buyer:buyerOf(it,e.dish),total:itemTotal(it,e.dish)});
+  }));
+  return out;
+}
+// 把同名同單位的加起來
+function mergeRows(list){
+  const m=new Map();
+  list.forEach(x=>{
+    const k=normName(x.it.text)+'|'+normName(x.it.unit);
+    if(!m.has(k)) m.set(k,{name:x.it.text.trim(),unit:x.it.unit.trim(),total:0,unknown:false,rows:[]});
+    const g=m.get(k); g.rows.push(x);
+    if(x.total==null) g.unknown=true; else g.total+=x.total;
+  });
+  return [...m.values()];
+}
+function qtyText(g){
+  if(g.unknown && !g.total) return '數量未填';
+  return fmtNum(g.total)+' '+g.unit+(g.unknown?'（還有沒填數量的）':'');
+}
+function groupLabel(n){ return n===ALL?'大家一起':(n||'還沒認領'); }
 function renderPrep(){
   const c=document.getElementById('prep-container'); c.innerHTML='';
   const {total,done}=prepCount(), pct=total?Math.round(done/total*100):0;
@@ -760,57 +924,115 @@ function renderPrep(){
   c.appendChild(h('div',{class:'progress-bar'},h('div',{class:'progress-fill',style:`width:${pct}%`})));
 
   const entries=dishEntries();
-  const groups=new Map();
-  entries.forEach(e=>{ const k=e.dish.who.trim()||''; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(e); });
-  const names=[...groups.keys()].filter(k=>k&&k!==ALL);
-  if(prepFilter!=='全部' && prepFilter!=='__none' && prepFilter!==ALL && !names.includes(prepFilter)) prepFilter='全部';
-  if(prepFilter===ALL && !groups.has(ALL)) prepFilter='全部';
-
-  c.appendChild(h('div',{class:'sec-title',text:'各自負責的菜'}));
   if(!entries.length){
-    c.appendChild(h('div',{class:'empty'},'先到「🍳 菜單規劃」填菜色、誰準備和備料，',h('br'),'這裡就會自動照人分好 ✦'));
+    c.appendChild(h('div',{class:'empty'},'先到「🍳 菜單規劃」填菜色、誰準備和備料，',h('br'),'這裡就會自動整理好 ✦'));
   } else {
-    const f=h('div',{class:'filter'},h('span',{class:'lbl',text:'只看：'}));
-    const fbtn=(label,key)=>h('button',{class:'chip-btn'+(prepFilter===key?' on':''),text:label,onclick:()=>{ prepFilter=key; renderPrep(); }});
-    f.appendChild(fbtn('全部','全部'));
-    names.forEach(n=>f.appendChild(fbtn(n,n)));
-    if(groups.has(ALL)) f.appendChild(fbtn('👥 大家一起',ALL));
-    if(groups.has('')) f.appendChild(fbtn('還沒認領','__none'));
-    c.appendChild(f);
-
-    const order=[...names, ...(groups.has(ALL)?[ALL]:[]), ...(groups.has('')?['']:[])];
-    order.forEach(name=>{
-      const key=name||'__none';
-      if(prepFilter!=='全部' && prepFilter!==key) return;
-      const list=groups.get(name);
-      let t=0,d=0; list.forEach(({dish})=>{ if(dish.items.length){ dish.items.forEach(i=>{t++; if(i.checked) d++;}); } else { t++; if(dish.ready) d++; } });
-      const card=h('div',{class:'person'},
-        h('div',{class:'person-head'},
-          h('span',{class:'avatar'+(name?'':' none'),text:name===ALL?'👥':name?name.slice(0,1):'?'}),
-          h('span',{class:'person-name',text:name===ALL?'大家一起':name||'還沒認領'}),
-          h('span',{class:'person-count',text:`${d} / ${t} 已備好`})
-        )
-      );
-      const body=h('div',{class:'person-body'});
-      if(!name) body.appendChild(h('div',{class:'unclaimed-note',text:'⚠ 這些菜還沒有人負責，到菜單規劃填上「誰準備」吧'}));
-      if(name===ALL) body.appendChild(h('div',{class:'hint',style:'margin:8px 0 0',text:'現場買或大家一起出錢的，付錢的人記得到「分帳」填上是誰付的'}));
-      list.forEach(({dish,when})=>{
-        const pd=h('div',{class:'pdish'},h('div',{class:'pdish-title'},h('span',{class:'when',text:when}),h('span',{text:dish.name||'（未填菜名）'})));
-        if(dish.items.length) dish.items.forEach(it=>pd.appendChild(checkRow(it.text,it.checked,()=>it.checked=!it.checked)));
-        else pd.appendChild(checkRow('（沒列備料）整道菜準備好了',dish.ready,()=>dish.ready=!dish.ready));
-        body.appendChild(pd);
-      });
-      card.appendChild(body); c.appendChild(card);
-    });
+    c.appendChild(h('div',{class:'seg view-seg'},
+      h('button',{class:prepView==='person'?'on':'',onclick:()=>{ prepView='person'; renderPrep(); }},'👤 依人看',h('small',{text:'每個人要買什麼'})),
+      h('button',{class:prepView==='food'?'on':'',onclick:()=>{ prepView='food'; renderPrep(); }},'🧾 依食材看',h('small',{text:'採購總表・避免重複買'}))
+    ));
+    if(prepView==='food') renderFoodView(c); else renderPersonView(c);
   }
 
-  if(prepFilter==='全部'){
+  if(prepView==='person' && prepFilter==='全部'){
     c.appendChild(h('div',{class:'sec-title',text:'共用裝備・其他'}));
     state.prep.forEach(sec=>c.appendChild(buildGear(sec)));
     c.appendChild(h('button',{class:'add-big',text:'＋ 新增分類（例：帳篷、炊具、調味料）',onclick:()=>{
       const s={id:uid(),title:'',items:[{id:uid(),text:'',checked:false}]}; state.prep.push(s); renderPrep(); scheduleSync(); focusK('gt-'+s.id);
     }}));
   }
+}
+function renderPersonView(c){
+  const ings=allIngredients();
+  const groups=new Map(); const add=(k,v,type)=>{ if(!groups.has(k)) groups.set(k,{ing:[],whole:[]}); groups.get(k)[type].push(v); };
+  ings.forEach(x=>add(x.buyer,x,'ing'));
+  dishEntries().forEach(e=>{ if(!e.dish.items.some(i=>i.text.trim())) add(e.dish.who.trim(),e,'whole'); });
+  const names=memberNames().filter(n=>groups.has(n));
+  [...groups.keys()].forEach(k=>{ if(k&&k!==ALL&&!names.includes(k)) names.push(k); });
+  const order=[...names,...(groups.has(ALL)?[ALL]:[]),...(groups.has('')?['']:[])];
+  const keyOf=n=>n||'__none';
+  if(prepFilter!=='全部' && !order.some(n=>keyOf(n)===prepFilter)) prepFilter='全部';
+
+  const f=h('div',{class:'filter'},h('span',{class:'lbl',text:'只看：'}));
+  const fbtn=(label,key)=>h('button',{class:'chip-btn'+(prepFilter===key?' on':''),text:label,onclick:()=>{ prepFilter=key; renderPrep(); }});
+  f.appendChild(fbtn('全部','全部'));
+  order.forEach(n=>f.appendChild(fbtn(n===ALL?'👥 大家一起':(n||'還沒認領'),keyOf(n))));
+  c.appendChild(f);
+
+  order.forEach(name=>{
+    if(prepFilter!=='全部' && prepFilter!==keyOf(name)) return;
+    const g=groups.get(name);
+    const merged=mergeRows(g.ing);
+    let t=0,d=0;
+    g.ing.forEach(x=>{ t++; if(x.it.checked) d++; }); g.whole.forEach(e=>{ t++; if(e.dish.ready) d++; });
+    const card=h('div',{class:'person'},
+      h('div',{class:'person-head'},
+        h('span',{class:'avatar'+(name?'':' none'),text:name===ALL?'👥':name?name.slice(0,1):'?'}),
+        h('span',{class:'person-name',text:groupLabel(name)}),
+        h('span',{class:'person-count',text:`${d} / ${t} 已備好`})));
+    const body=h('div',{class:'person-body'});
+    if(!name) body.appendChild(h('div',{class:'unclaimed-note',text:'⚠ 這些還沒有人負責，到菜單規劃選「誰準備」吧'}));
+    if(name===ALL) body.appendChild(h('div',{class:'hint',style:'margin:8px 0 0',text:'現場買或大家一起出錢的，付錢的人記得到「分帳」填上是誰付的'}));
+    if(merged.length){
+      body.appendChild(h('div',{class:'mini-title',text:'🛒 要買的東西'}));
+      merged.forEach(gm=>{
+        const on=gm.rows.every(x=>x.it.checked);
+        const from=[...new Set(gm.rows.map(x=>x.dish.name||'未命名'))].join('、');
+        body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)})),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from));
+      });
+    }
+    if(g.whole.length){
+      body.appendChild(h('div',{class:'mini-title',text:'🍳 負責的菜（沒列備料）'}));
+      g.whole.forEach(e=>body.appendChild(checkRow(e.dish.name||'（未填菜名）',e.dish.ready,()=>e.dish.ready=!e.dish.ready,e.when)));
+    }
+    card.appendChild(body); c.appendChild(card);
+  });
+}
+function renderFoodView(c){
+  const ings=allIngredients();
+  if(!ings.length){ c.appendChild(h('div',{class:'empty',text:'菜色還沒有填備料，填了這裡就會變成採購總表 ✦'})); return; }
+  const byName=new Map();
+  ings.forEach(x=>{ const k=normName(x.it.text); if(!byName.has(k)) byName.set(k,[]); byName.get(k).push(x); });
+  const groups=[...byName.values()].sort((a,b)=>{
+    const da=new Set(a.map(x=>x.buyer)).size>1, db=new Set(b.map(x=>x.buyer)).size>1;
+    return (db-da)||a[0].it.text.localeCompare(b[0].it.text,'zh-TW');
+  });
+  const dupCount=groups.filter(g=>new Set(g.map(x=>x.buyer)).size>1).length;
+  c.appendChild(h('div',{class:'hint',text:dupCount?`⚠ 有 ${dupCount} 樣東西不只一個人要買，排在最上面，可以交給一個人買就好`:'✓ 沒有重複要買的東西'}));
+  groups.forEach(list=>{
+    const name=list[0].it.text.trim();
+    const units=mergeRows(list.map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:name})})));
+    const totalTxt=units.map(qtyText).join(' ＋ ');
+    const buyers=[...new Set(list.map(x=>x.buyer))];
+    const dup=buyers.length>1;
+    const allOn=list.every(x=>x.it.checked);
+    const card=h('div',{class:'food'+(dup?' dup':'')},
+      h('div',{class:'food-head'},
+        h('span',{class:'cb'+(allOn?' on':''),role:'checkbox','aria-checked':allOn?'true':'false',style:'cursor:pointer',onclick:()=>{ list.forEach(x=>x.it.checked=!allOn); renderPrep(); scheduleSync(); }}),
+        h('span',{class:'food-name'+(allOn?' done':''),text:name}),
+        h('span',{class:'food-total',text:totalTxt==='數量未填'?totalTxt:'共 '+totalTxt})));
+    buyers.forEach(b=>{
+      const mine=list.filter(x=>x.buyer===b);
+      const sub=mergeRows(mine).map(qtyText).join(' ＋ ');
+      const from=mine.map(x=>`${x.dish.name||'未命名'}・${x.when.replace(' · ','')}`).join('、');
+      card.appendChild(h('div',{class:'food-row'},
+        h('span',{class:'who',text:b===ALL?'👥 大家':(b||'還沒認領')}),
+        h('span',{class:'q',text:sub}),
+        h('small',{text:from})));
+    });
+    if(dup){
+      const acts=h('div',{class:'food-acts'},h('span',{class:'warn',text:`⚠ ${buyers.length} 個人都要買，交給：`}));
+      buyers.filter(b=>b&&b!==ALL).forEach(b=>acts.appendChild(h('button',{class:'mini on',text:b+' 買',onclick:()=>{
+        list.forEach(x=>x.it.buyer=(x.dish.who.trim()===b?'':b)); renderAll(); scheduleSync(); showToast(`「${name}」全部交給 ${b} 買了 ✦`);
+      }})));
+      card.appendChild(acts);
+    }
+    if(list.some(x=>(x.it.buyer||'').trim())){
+      card.appendChild(h('div',{class:'food-acts'},h('span',{class:'hint',style:'margin:0',text:'已合併給一個人買'}),
+        h('button',{class:'add-line',style:'font-size:12px;padding:2px 6px',text:'↺ 改回各自買',onclick:()=>{ list.forEach(x=>x.it.buyer=''); renderAll(); scheduleSync(); }})));
+    }
+    c.appendChild(card);
+  });
 }
 function buildGear(sec){
   const box=h('div',{class:'gear'},
@@ -890,12 +1112,12 @@ function calc(){
   return {units:list,xfers,total,missing,waiting,heads:mem.length,tentMode,unitCount:list.length};
 }
 function memberUsed(n){
-  return state.menu.some(d=>d.meals.some(ml=>ml.dishes.some(x=>x.who.trim()===n||x.payer.trim()===n)))||state.split.expenses.some(e=>e.payer.trim()===n);
+  return state.menu.some(d=>d.meals.some(ml=>ml.dishes.some(x=>x.who.trim()===n||x.payer.trim()===n||x.items.some(i=>(i.buyer||'').trim()===n))))||state.split.expenses.some(e=>e.payer.trim()===n);
 }
 function removeMember(m){
   const n=m.name.trim();
-  if(n && memberUsed(n)){ alert(`「${n}」還有負責的菜或付過的花費，先改掉那些再移除喔`); return; }
-  state.split.members.splice(state.split.members.indexOf(m),1); renderSplit(); scheduleSync();
+  if(n && memberUsed(n)){ alert(`「${n}」還有負責的菜、要買的東西或付過的花費，先改掉那些再移除喔`); return; }
+  state.split.members.splice(state.split.members.indexOf(m),1); renderAll(); scheduleSync();
 }
 function renderSplit(){
   const c=document.getElementById('split-container'); c.innerHTML='';
@@ -912,27 +1134,11 @@ function renderSplit(){
   ));
 
   // ② 成員／帳篷
-  const ni=h('input',{placeholder:'輸入名字',onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing) addMem(); }});
-  const addMem=()=>{
-    const n=ni.value.trim(); if(!n) return;
-    if(n===ALL){ showToast('「大家」不用加，直接加每個人的名字'); return; }
-    if(sp.members.some(m=>m.name.trim()===n)){ showToast('已經有這個人囉'); return; }
-    sp.members.push({id:uid(),name:n,tent:''}); refreshNames(); renderSplit(); scheduleSync();
-    setTimeout(()=>document.querySelector('#split-container .add-row input')?.focus(),0);
-  };
-  const addRow=h('div',{class:'add-row'},ni,h('button',{class:'btn btn-outline btn-sm',text:'＋ 加入',onclick:addMem}));
-
   if(!tentMode){
-    const box=h('div',{class:'box'},h('div',{class:'box-title'},'② 誰參加？',h('small',{text:`共 ${sp.members.filter(m=>m.name.trim()).length} 人，一個名字算一人`})));
-    if(!sp.members.length) box.appendChild(h('div',{class:'hint',text:'在菜單填過「誰準備」的人會自動出現在這裡，也可以直接在下面新增。'}));
-    const wrap=h('div',{class:'people'});
-    sp.members.forEach(m=>wrap.appendChild(h('span',{class:'person-chip'},
-      h('input',{'data-k':'mn-'+m.id,value:m.name,size:Math.max(2,m.name.length+1),
-        onfocus:e=>e.target.dataset.old=m.name.trim(),
-        oninput:e=>{ m.name=e.target.value; e.target.size=Math.max(2,m.name.length+1); scheduleSync(); },
-        onchange:e=>renameMember(e.target.dataset.old||'',m.name.trim())}),
-      h('button',{class:'x-btn',text:'✕',title:'移除',onclick:()=>removeMember(m)}))));
-    box.appendChild(wrap); box.appendChild(addRow);
+    const names=memberNames();
+    const box=h('div',{class:'box'},h('div',{class:'box-title'},'② 誰參加？',h('small',{text:`共 ${names.length} 人，一個名字算一人`})));
+    if(names.length){ const wrap=h('div',{class:'people'}); names.forEach(n=>wrap.appendChild(h('span',{class:'person-chip plain',text:n}))); box.appendChild(wrap); }
+    box.appendChild(h('button',{class:'add-line',text:'✎ 到最上面「露營成員」新增或修改',onclick:()=>{ document.getElementById('members-top').scrollIntoView({behavior:'smooth',block:'center'}); }}));
     c.appendChild(box);
   } else {
     const box=h('div',{class:'box'},h('div',{class:'box-title'},'② 誰住哪一頂？',h('small',{text:`共 ${sp.tents.length} 頂帳篷`})));
@@ -968,7 +1174,7 @@ function renderSplit(){
       const others=sp.members.filter(m=>m.name.trim() && m.tent!==t.id);
       body.appendChild(h('select',{class:'add-sel',onchange:e=>{
         const v=e.target.value;
-        if(v==='__new'){ const n=(prompt('新成員的名字：')||'').trim(); if(n && n!==ALL && !sp.members.some(m=>m.name.trim()===n)){ sp.members.push({id:uid(),name:n,tent:t.id}); refreshNames(); } }
+        if(v==='__new'){ const n=addMemberByPrompt(); if(n){ const m=sp.members.find(x=>x.name.trim()===n); if(m) m.tent=t.id; } renderAll(); scheduleSync(); return; }
         else if(v){ const m=sp.members.find(x=>x.id===v); if(m) m.tent=t.id; }
         renderSplit(); scheduleSync();
       }},h('option',{value:'',text:'＋ 加人'}),...others.map(m=>h('option',{value:m.id,text:m.name+(m.tent&&sp.tents.some(x=>x.id===m.tent)?'（換過來）':'')})),h('option',{value:'__new',text:'✎ 新的人…'})));
@@ -977,8 +1183,6 @@ function renderSplit(){
     box.appendChild(h('button',{class:'add-big',style:'margin-top:4px',text:'＋ 新增一頂帳篷',onclick:()=>{
       const t={id:uid(),name:String.fromCharCode(65+sp.tents.length%26)+' 帳'}; sp.tents.push(t); renderSplit(); scheduleSync();
     }}));
-    box.appendChild(h('div',{class:'ing-label',style:'margin-top:14px',text:'新增成員：'}));
-    box.appendChild(addRow);
     c.appendChild(box);
   }
 
@@ -1069,7 +1273,7 @@ function renderSplit(){
 }
 function renameMember(oldN,newN){
   if(!oldN||!newN||oldN===newN){ refreshNames(); return; }
-  state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ if(x.who.trim()===oldN) x.who=newN; if(x.payer.trim()===oldN) x.payer=newN; })));
+  state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ if(x.who.trim()===oldN) x.who=newN; if(x.payer.trim()===oldN) x.payer=newN; x.items.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; }); })));
   state.split.expenses.forEach(e=>{ if(e.payer.trim()===oldN) e.payer=newN; e.only=e.only.map(n=>n===oldN?newN:n); });
   refreshNames(); renderAll(); scheduleSync();
 }
@@ -1087,10 +1291,10 @@ function copyShareUrl(){
   const text=`🏕️ 邀請你一起填「${name}」的露營菜單！\n\n`+
 `① 點下面連結打開（不用登入）\n`+
 `② 到「🍳 菜單規劃」找你負責的那一餐，按「＋ 新增菜色」填菜名\n`+
-`③ 在「👤 誰準備」填你的名字（到營區現場買的選「大家」），再把要帶的備料一樣一樣加進去\n`+
-`④ 買完東西，在「$ 花費」填上金額\n`+
-`⑤ 到「🧺 準備清單」點你的名字，看自己要準備什麼，備好就打勾 ✓\n`+
-`⑥ 最後到「💰 分帳」看要付多少、轉給誰\n\n`+
+`③ 在「👤」選你的名字（現場買的選「大家」），調整幾人吃\n`+
+`④ 加備料和數量，選「每人」會自動乘以人數算好要買多少\n`+
+`⑤ 到「🧺 準備清單」點你的名字，看要買什麼、買多少，備好就打勾 ✓\n`+
+`⑥ 買完填「$ 花費」，最後到「💰 分帳」看要付多少\n\n`+
 `👉 ${url}`;
   copyText(text,'邀請已複製！貼到 LINE 給夥伴 ✦');
 }
@@ -1113,13 +1317,13 @@ function copyLine(){
       text+=`  ${mealName(m)}：`+m.dishes.filter(d=>d.name.trim()).map(d=>d.name+(d.who?`（${d.who}）`:'')).join('、')+'\n';
     });
   });
-  const entries=dishEntries(); const groups={};
-  entries.forEach(({dish})=>{ const w=dish.who.trim(); const k=w===ALL?'大家一起':(w||'還沒認領'); (groups[k]=groups[k]||[]).push(dish); });
-  if(entries.length){
-    text+='\n━━━━━━━━━━━━━━\n\n【誰要準備什麼】\n';
-    Object.entries(groups).forEach(([n,ds])=>{
+  const ings=allIngredients();
+  if(ings.length){
+    text+='\n━━━━━━━━━━━━━━\n\n【誰要買什麼】\n';
+    const by={}; ings.forEach(x=>{ const k=groupLabel(x.buyer); (by[k]=by[k]||[]).push(x); });
+    Object.entries(by).forEach(([n,list])=>{
       text+=`\n👤 ${n}\n`;
-      ds.forEach(d=>{ text+=`  · ${d.name||'未命名'}`+(d.items.length?`：${d.items.map(i=>(i.checked?'☑':'□')+i.text).join(' ')}`:'')+'\n'; });
+      mergeRows(list).forEach(g=>{ text+=`${g.rows.every(x=>x.it.checked)?'☑':'□'} ${g.name} ${qtyText(g)}\n`; });
     });
   }
   const gear=state.prep.filter(s=>s.items.some(i=>i.text.trim()));
