@@ -1014,7 +1014,10 @@ function renderPersonView(c){
   state.extras.forEach(it=>{ if(!it.text.trim()){ const k=(it.buyer||'').trim(); if(!groups.has(k)) groups.set(k,{ing:[],whole:[]}); } });
   const names=memberNames().filter(n=>groups.has(n));
   [...groups.keys()].forEach(k=>{ if(k&&k!==ALL&&!names.includes(k)) names.push(k); });
-  const order=[...names,...(groups.has(ALL)?[ALL]:[]),...(groups.has('')?['']:[])];
+  const hasStuff=n=>{ const g=groups.get(n); return !!g && (g.ing.length>0 || g.whole.length>0 || state.extras.some(i=>(i.buyer||'').trim()===n)); };
+  const busy=names.filter(hasStuff), idle=names.filter(n=>!hasStuff(n));
+  const order=[...busy,...(groups.has(ALL)?[ALL]:[]),...(groups.has('')?['']:[]),...idle];
+  const firstIdle=idle[0];
   const keyOf=n=>n||'__none';
   if(prepFilter!=='全部' && !order.some(n=>keyOf(n)===prepFilter)) prepFilter='全部';
 
@@ -1026,6 +1029,7 @@ function renderPersonView(c){
 
   order.forEach(name=>{
     if(prepFilter!=='全部' && prepFilter!==keyOf(name)) return;
+    if(prepFilter==='全部' && name===firstIdle) c.appendChild(h('div',{class:'sec-title',text:'目前沒有要買東西的人'}));
     const g=groups.get(name);
     const merged=mergeRows(g.ing.filter(x=>!x.extra));
     const mine=state.extras.filter(i=>(i.buyer||'').trim()===name);
