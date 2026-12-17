@@ -1033,19 +1033,27 @@ function allIngredients(){
 }
 // 把同名同單位的加起來
 function mergeRows(list){
-  const m=new Map();
+  // 有填數量的：同名同單位加總；沒填數量的：併進同名那一行（只算「也會用到」）
+  const m=new Map(), blanks=[];
   list.forEach(x=>{
-    const k=normName(x.it.text)+'|'+normName(x.it.unit);
+    if(x.total==null){ blanks.push(x); return; }
+    const k=normName(x.it.text)+'\u0001'+normName(x.it.unit);
     if(!m.has(k)) m.set(k,{name:displayName(x.it.text),unit:x.it.unit.trim(),total:0,unknown:false,rows:[]});
-    const g=m.get(k); g.rows.push(x);
-    if(x.total==null) g.unknown=true; else g.total+=x.total;
+    const g=m.get(k); g.rows.push(x); g.total+=x.total;
+  });
+  blanks.forEach(x=>{
+    const n=normName(x.it.text);
+    let hit=[...m.entries()].find(([k])=>k.split('\u0001')[0]===n);
+    let g=hit&&hit[1];
+    if(!g){ const k=n+'\u0001?'; if(!m.has(k)) m.set(k,{name:displayName(x.it.text),unit:'',total:0,unknown:true,rows:[]}); g=m.get(k); }
+    g.rows.push(x);
   });
   return [...m.values()];
 }
 function displayName(t){ const n=normName(t); return SYN_MAP[rawName(t)]?n:String(t).trim(); }
 function qtyText(g){
-  if(g.unknown && !g.total) return '數量未填';
-  return fmtNum(g.total)+' '+g.unit+(g.unknown?'（還有沒填數量的）':'');
+  if(!g.total) return '數量未填';
+  return fmtNum(g.total)+' '+g.unit;
 }
 function similarPairs(){
   const names=new Map();
@@ -1147,7 +1155,7 @@ function renderPersonView(c){
         const on=gm.rows.every(x=>x.it.checked);
         const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
         const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
-          .map(o=>`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`);
+          .map(o=>o.total?`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`:`${groupLabel(o.rows[0].buyer)}也要買`);
         body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name)));
       });
     }
