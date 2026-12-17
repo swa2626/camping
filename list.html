@@ -286,6 +286,22 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .food-row .q{color:var(--ink);}
 .food-row small{flex-basis:100%;font-size:11px;color:var(--muted);}
 .food-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding-left:30px;}
+.poster-btn{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:14px;margin-bottom:1.2rem;border:1px solid #5f7650;border-radius:8px;background:linear-gradient(135deg,rgba(95,118,80,.12),rgba(139,111,78,.08));color:#4e6345;font-size:16px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.poster-btn small{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.poster-btn:hover{background:rgba(95,118,80,.18);}
+.poster-ov{position:fixed;inset:0;background:rgba(40,32,24,.6);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;}
+.poster-box{background:var(--paper);border-radius:12px;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+.poster-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px;letter-spacing:2px;color:var(--brown);border-bottom:1px solid var(--line);}
+.poster-scroll{overflow:auto;padding:12px;flex:1;background:#ebe3d3;}
+.poster-scroll img{width:100%;display:block;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);}
+.poster-hint{font-size:11px;color:var(--muted);text-align:center;padding:6px;letter-spacing:1px;}
+.poster-acts{display:flex;gap:10px;padding:0 14px 14px;}
+.poster-acts .btn{flex:1;}
+.check-row.has-tail{flex-wrap:nowrap;}
+.check-row .t{flex:1;min-width:0;}
+.check-row .tail{flex-shrink:0;}
+.buyer-sel.swap{max-width:118px;}
+.food-row .buyer-sel{min-width:86px;}
 .actions{display:flex;gap:10px;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line);}
 .actions .btn{flex:1;}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--brown);color:var(--paper);padding:10px 18px;border-radius:20px;font-size:13px;letter-spacing:1px;opacity:0;transition:all .3s;pointer-events:none;z-index:20;max-width:90vw;text-align:center;}
@@ -400,6 +416,7 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   </div>
 
   <div id="panel-menu" class="panel active">
+    <button class="poster-btn" onclick="openPoster()">🖼 一鍵生成菜單圖<small>做成一張表格圖片，傳到 LINE 給大家看</small></button>
     <div id="menu-container"></div>
     <button class="add-big" id="add-day-btn" onclick="addDay()">＋ 新增一天</button>
   </div>
@@ -919,9 +936,18 @@ function prepCount(){
   state.extras.forEach(i=>{ if(i.text.trim()){ total++; if(i.checked) done++; } });
   return {total,done};
 }
-function checkRow(text,on,toggle,sub){
-  return h('div',{class:'check-row'+(on?' on':''),role:'checkbox','aria-checked':on?'true':'false',onclick:()=>{ toggle(); renderPrep(); scheduleSync(); }},
-    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t'},text,sub?h('small',{class:'sub',text:sub}):null));
+function checkRow(text,on,toggle,sub,tail){
+  return h('div',{class:'check-row'+(on?' on':'')+(tail?' has-tail':''),role:'checkbox','aria-checked':on?'true':'false',onclick:()=>{ toggle(); renderPrep(); scheduleSync(); }},
+    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t'},text,sub?h('small',{class:'sub',text:sub}):null),
+    tail?h('span',{class:'tail',onclick:e=>e.stopPropagation()},tail):null);
+}
+// 換人買（一整組一起換）
+function reassign(rows,x){
+  rows.forEach(r=>{ if(r.extra) r.it.buyer=x; else r.it.buyer=(r.dish.who.trim()===x?'':x); });
+}
+function swapSelect(rows,cur){
+  const sel=buyerSelect(cur,null,x=>{ if(x) { reassign(rows,x); showToast(`已改成 ${x===ALL?'大家':x} 買 ✦`); } });
+  sel.classList.add('swap'); return sel;
 }
 // 所有食材（含算好的數量、誰買）
 function allIngredients(){
@@ -1050,7 +1076,7 @@ function renderPersonView(c){
         const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
         const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
           .map(o=>`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`);
-        body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from));
+        body.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name)));
       });
     }
     if(g.whole.length){
@@ -1115,7 +1141,7 @@ function renderFoodView(c){
       const sub=mergeRows(mine).map(qtyText).join(' ＋ ');
       const from=mine.map(x=>srcLabel(x,true)).join('、');
       card.appendChild(h('div',{class:'food-row'},
-        h('span',{class:'who',text:b===ALL?'👥 大家':(b||'還沒認領')}),
+        swapSelect(mine,b),
         h('span',{class:'q',text:sub}),
         h('small',{text:from})));
     });
@@ -1376,6 +1402,234 @@ function renameMember(oldN,newN){
   state.split.expenses.forEach(e=>{ if(e.payer.trim()===oldN) e.payer=newN; e.only=e.only.map(n=>n===oldN?newN:n); });
   state.extras.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; });
   refreshNames(); renderAll(); scheduleSync();
+}
+
+/* ══ 一鍵生成菜單圖 ══ */
+const PCOLORS=['#c0713f','#5f7650','#3f6f8a','#b08a2e','#8a5a7a','#a04848','#4f8a7a','#6b4f3a','#7a6aa8','#d08a5a'];
+function personColors(){
+  const map={}; memberNames().forEach((n,i)=>map[n]=PCOLORS[i%PCOLORS.length]);
+  let i=memberNames().length;
+  allNames().forEach(n=>{ if(!map[n]) map[n]=PCOLORS[(i++)%PCOLORS.length]; });
+  map[ALL]='#9a8878'; return map;
+}
+function posterData(){
+  const colKeys=[]; const colLabel={};
+  const days=[];
+  state.menu.forEach((day,di)=>{
+    const cells={}; let any=false;
+    day.meals.forEach(m=>{
+      const dishes=m.dishes.filter(d=>d.name.trim()); if(!dishes.length) return;
+      const key=m.types[0]||'未選';
+      if(!colKeys.includes(key)) colKeys.push(key);
+      if(key==='其他'){ const lb=m.custom||'其他'; colLabel[key]=colLabel[key]&&colLabel[key]!==lb?'其他':lb; }
+      (cells[key]=cells[key]||[]).push({label:m.types.length>1?mealName(m):'',dishes});
+      any=true;
+    });
+    if(any) days.push({di,cells});
+  });
+  const order=[...MEAL_TYPES,'未選'];
+  colKeys.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  return {cols:colKeys.map(k=>({key:k,label:k==='其他'?(colLabel[k]||'其他'):k==='未選'?'其他':k})),days};
+}
+async function loadPosterFonts(text){
+  try{
+    await Promise.all(['500','600'].map(w=>document.fonts.load(`${w} 30px "Noto Serif TC"`,text)).concat([document.fonts.load('500 30px "Shippori Mincho"',text)]));
+    await document.fonts.ready;
+  }catch(e){}
+}
+function wrapText(ctx,text,maxW){
+  const out=[]; let line='';
+  for(const ch of String(text)){
+    if(ctx.measureText(line+ch).width>maxW && line){ out.push(line); line=ch; } else line+=ch;
+  }
+  if(line) out.push(line); return out;
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function pine(ctx,x,base,hgt,color){
+  ctx.fillStyle=color; const w=hgt*0.42;
+  for(let i=0;i<3;i++){ const top=base-hgt+i*hgt*0.22, bot=base-hgt*0.18+i*hgt*0.06-(2-i)*hgt*0.12;
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x+w*(0.55+i*0.22),bot); ctx.lineTo(x-w*(0.55+i*0.22),bot); ctx.closePath(); ctx.fill(); }
+  ctx.fillRect(x-hgt*0.035,base-hgt*0.2,hgt*0.07,hgt*0.2);
+}
+function drawScene(ctx,W,y,hgt){
+  // 天空光暈
+  const g=ctx.createLinearGradient(0,y,0,y+hgt); g.addColorStop(0,'#efe3cc'); g.addColorStop(1,'#f6f0e4');
+  ctx.fillStyle=g; ctx.fillRect(0,y,W,hgt);
+  ctx.fillStyle='rgba(232,170,96,.55)'; ctx.beginPath(); ctx.arc(W*0.78,y+hgt*0.34,hgt*0.13,0,Math.PI*2); ctx.fill();
+  // 遠山
+  const mtn=(pts,color)=>{ ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(0,y+hgt); pts.forEach(([px,py])=>ctx.lineTo(W*px,y+hgt*py)); ctx.lineTo(W,y+hgt); ctx.closePath(); ctx.fill(); };
+  mtn([[0,.62],[.12,.42],[.22,.55],[.36,.28],[.5,.52],[.62,.4],[.74,.56],[.88,.33],[1,.5]],'#c9c3ac');
+  mtn([[0,.78],[.1,.6],[.24,.74],[.4,.5],[.55,.72],[.7,.58],[.84,.74],[1,.62]],'#9aa58a');
+  // 松樹
+  [[.05,.98,.42],[.11,.99,.3],[.9,.98,.46],[.96,.99,.32],[.83,.99,.26],[.18,.99,.22]].forEach(([px,pb,ph])=>pine(ctx,W*px,y+hgt*pb,hgt*ph,'#4e6345'));
+  // 帳篷
+  const tx=W*0.5, tb=y+hgt*0.97, th=hgt*0.3, tw=th*1.25;
+  ctx.fillStyle='#b9784a'; ctx.beginPath(); ctx.moveTo(tx,tb-th); ctx.lineTo(tx+tw/2,tb); ctx.lineTo(tx-tw/2,tb); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#8e5634'; ctx.beginPath(); ctx.moveTo(tx,tb-th); ctx.lineTo(tx+tw/2,tb); ctx.lineTo(tx+tw*0.12,tb); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#4a3626'; ctx.beginPath(); ctx.moveTo(tx,tb-th*0.55); ctx.lineTo(tx+tw*0.12,tb); ctx.lineTo(tx-tw*0.12,tb); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#5c4a36'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tx,tb-th); ctx.lineTo(tx,tb-th-14); ctx.stroke();
+  // 營火
+  const fx=tx+tw*0.85, fb=tb;
+  ctx.strokeStyle='#6b4f3a'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(fx-22,fb-2); ctx.lineTo(fx+22,fb-12); ctx.moveTo(fx+22,fb-2); ctx.lineTo(fx-22,fb-12); ctx.stroke();
+  ctx.fillStyle='#e0893a'; ctx.beginPath(); ctx.moveTo(fx,fb-52); ctx.quadraticCurveTo(fx+20,fb-24,fx+12,fb-12); ctx.lineTo(fx-12,fb-12); ctx.quadraticCurveTo(fx-20,fb-26,fx,fb-52); ctx.fill();
+  ctx.fillStyle='#f3c35a'; ctx.beginPath(); ctx.moveTo(fx,fb-36); ctx.quadraticCurveTo(fx+10,fb-20,fx+6,fb-13); ctx.lineTo(fx-6,fb-13); ctx.quadraticCurveTo(fx-10,fb-22,fx,fb-36); ctx.fill();
+  // 地面
+  ctx.fillStyle='#6f7f5c'; ctx.fillRect(0,y+hgt-4,W,4);
+}
+async function makePoster(){
+  const {cols,days}=posterData();
+  if(!days.length){ showToast('菜單還沒有菜色，先填好再生成喔'); return null; }
+  const colors=personColors();
+  const title=tripName||'露營菜單';
+  const allText=title+JSON.stringify(state.menu.map(d=>d.meals.map(m=>m.dishes.map(x=>x.name+x.who))))+allNames().join('')+'露營菜單分工說明第一二三四五六七八九十天早餐午餐晚餐宵夜點心其他大家一起現場買還沒認領負責日月火水木金土週（）・人至地點';
+  await loadPosterFonts(allText);
+  const S=2, W=1080, PAD=56, DAYW=176;
+  const colW=(W-PAD*2-DAYW)/Math.max(1,cols.length);
+  const SERIF='"Noto Serif TC",serif', MINCHO='"Shippori Mincho","Noto Serif TC",serif';
+  const meas=document.createElement('canvas').getContext('2d');
+  // 先量每一列高度
+  const DISH_F=25, LINE=36, LBL=26;
+  meas.font=`500 ${DISH_F}px ${SERIF}`;
+  const rows=days.map(d=>{
+    let hmax=0; const cellLayouts={};
+    cols.forEach(c=>{
+      const groups=d.cells[c.key]||[]; let h=0; const lines=[];
+      groups.forEach(g=>{
+        if(g.label){ lines.push({type:'label',text:g.label}); h+=LBL+4; }
+        g.dishes.forEach(ds=>{ const ws=wrapText(meas,ds.name.trim(),colW-56); ws.forEach((t,i)=>lines.push({type:'dish',text:t,first:i===0,who:ds.who.trim()})); h+=ws.length*LINE+6; });
+      });
+      cellLayouts[c.key]=lines; hmax=Math.max(hmax,h);
+    });
+    return {d,lines:cellLayouts,h:Math.max(hmax+40,128)};
+  });
+  // 分工
+  const byWho=new Map();
+  state.menu.forEach(day=>day.meals.forEach(m=>m.dishes.forEach(ds=>{ if(!ds.name.trim()) return; const k=ds.who.trim(); if(!byWho.has(k)) byWho.set(k,[]); byWho.get(k).push(ds.name.trim()); })));
+  const whoOrder=[...memberNames().filter(n=>byWho.has(n)),...[...byWho.keys()].filter(k=>k&&k!==ALL&&!memberNames().includes(k)),...(byWho.has(ALL)?[ALL]:[]),...(byWho.has('')?['']:[])];
+  meas.font=`400 23px ${SERIF}`;
+  const legend=whoOrder.map(k=>({k,lines:wrapText(meas,[...new Set(byWho.get(k))].join('、'),W-PAD*2-60-190)}));
+  const legendH=legend.reduce((s,l)=>s+Math.max(1,l.lines.length)*34+14,0);
+
+  const SCENE=300, HEAD=210, TH=64;
+  const tableH=TH+rows.reduce((s,r)=>s+r.h,0);
+  const H=SCENE+HEAD+tableH+60+70+legendH+150;
+  const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
+  const ctx=cv.getContext('2d'); ctx.scale(S,S); ctx.textBaseline='alphabetic';
+  // 底色＋格紋
+  ctx.fillStyle='#f6f0e4'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(180,150,110,.10)'; ctx.lineWidth=1;
+  for(let yy=SCENE;yy<H;yy+=28){ ctx.beginPath(); ctx.moveTo(0,yy+.5); ctx.lineTo(W,yy+.5); ctx.stroke(); }
+  drawScene(ctx,W,0,SCENE);
+  // 標題
+  let y=SCENE+56;
+  ctx.textAlign='center';
+  ctx.font=`500 18px ${SERIF}`; const stamp='CAMP · MENU';
+  ctx.save(); ctx.letterSpacing='6px'; const sw=ctx.measureText(stamp).width+40;
+  ctx.strokeStyle='#8b6f4e'; ctx.lineWidth=2; ctx.strokeRect(W/2-sw/2,y-28,sw,42);
+  ctx.fillStyle='#8b6f4e'; ctx.fillText(stamp,W/2+3,y); ctx.restore();
+  y+=78; ctx.fillStyle='#3a3028'; ctx.font=`500 50px ${MINCHO}`; ctx.save(); ctx.letterSpacing='6px'; ctx.fillText(title,W/2,y); ctx.restore();
+  const info=[];
+  if(state.meta.start){ const s=state.meta.start,e=state.meta.end; info.push(e&&e!==s?`${formatDate(s)} – ${formatDate(e)}`:formatDate(s)); }
+  if(state.meta.loc) info.push('📍 '+state.meta.loc);
+  if(memberCount()) info.push(memberCount()+' 人');
+  y+=50; ctx.font=`400 22px ${SERIF}`; ctx.fillStyle='#8b6f4e'; ctx.save(); ctx.letterSpacing='2px'; ctx.fillText(info.join('　·　'),W/2,y); ctx.restore();
+  // 表格
+  y=SCENE+HEAD; const X=PAD, TW=W-PAD*2;
+  ctx.save(); ctx.shadowColor='rgba(92,74,54,.12)'; ctx.shadowBlur=18; ctx.shadowOffsetY=6;
+  rr(ctx,X,y,TW,tableH,16); ctx.fillStyle='#fffdf8'; ctx.fill(); ctx.restore();
+  ctx.save(); rr(ctx,X,y,TW,tableH,16); ctx.clip();
+  ctx.fillStyle='#5c4a36'; ctx.fillRect(X,y,TW,TH);
+  ctx.fillStyle='#f6f0e4'; ctx.font=`500 24px ${SERIF}`; ctx.textAlign='center';
+  ctx.save(); ctx.letterSpacing='4px';
+  ctx.fillText('日 期',X+DAYW/2,y+41);
+  cols.forEach((c,i)=>ctx.fillText(c.label,X+DAYW+colW*i+colW/2,y+41));
+  ctx.restore();
+  let ry=y+TH;
+  rows.forEach((r,ri)=>{
+    if(ri%2===1){ ctx.fillStyle='rgba(139,111,78,.05)'; ctx.fillRect(X,ry,TW,r.h); }
+    // 日期欄
+    ctx.fillStyle='rgba(95,118,80,.08)'; ctx.fillRect(X,ry,DAYW,r.h);
+    const cy=ry+r.h/2;
+    ctx.textAlign='center'; ctx.fillStyle='#5f7650'; ctx.font=`600 15px ${SERIF}`;
+    ctx.save(); ctx.letterSpacing='4px'; ctx.fillText('DAY '+(r.d.di+1),X+DAYW/2+2,cy-26); ctx.restore();
+    ctx.fillStyle='#3a3028'; ctx.font=`500 30px ${MINCHO}`; ctx.fillText(dayName(r.d.di),X+DAYW/2,cy+12);
+    const dd=dayDate(r.d.di); if(dd){ ctx.fillStyle='#8b6f4e'; ctx.font=`400 17px ${SERIF}`; ctx.fillText(dd,X+DAYW/2,cy+42); }
+    // 菜
+    cols.forEach((c,i)=>{
+      const cx=X+DAYW+colW*i; const lines=r.lines[c.key];
+      if(!lines.length){ ctx.fillStyle='#d4c6ae'; ctx.textAlign='center'; ctx.font=`400 24px ${SERIF}`; ctx.fillText('—',cx+colW/2,cy+8); return; }
+      let ly=ry+22; ctx.textAlign='left';
+      lines.forEach(l=>{
+        if(l.type==='label'){
+          ctx.font=`500 15px ${SERIF}`; const tw=ctx.measureText(l.text).width+16;
+          rr(ctx,cx+18,ly,tw,24,12); ctx.fillStyle='rgba(139,111,78,.14)'; ctx.fill();
+          ctx.fillStyle='#8b6f4e'; ctx.fillText(l.text,cx+26,ly+17); ly+=LBL+4; return;
+        }
+        ly+=LINE;
+        if(l.first){ ctx.fillStyle=l.who?(colors[l.who]||'#9a8878'):'#fff'; ctx.beginPath(); ctx.arc(cx+28,ly-9,7,0,Math.PI*2); ctx.fill();
+          if(!l.who){ ctx.strokeStyle='#b8a88a'; ctx.lineWidth=1.5; ctx.stroke(); } }
+        ctx.fillStyle='#3a3028'; ctx.font=`500 ${DISH_F}px ${SERIF}`; ctx.fillText(l.text,cx+44,ly);
+      });
+    });
+    ry+=r.h;
+  });
+  // 格線
+  ctx.strokeStyle='rgba(180,150,110,.35)'; ctx.lineWidth=1.2;
+  let gy=y+TH; rows.forEach((r,i)=>{ if(i){ ctx.beginPath(); ctx.moveTo(X,gy+.5); ctx.lineTo(X+TW,gy+.5); ctx.stroke(); } gy+=r.h; });
+  for(let i=0;i<=cols.length;i++){ const gx=X+DAYW+colW*i; if(i===cols.length) break; ctx.beginPath(); ctx.moveTo(gx+.5,y+TH); ctx.lineTo(gx+.5,y+tableH); ctx.stroke(); }
+  ctx.restore();
+  rr(ctx,X,y,TW,tableH,16); ctx.strokeStyle='#c9b89a'; ctx.lineWidth=1.5; ctx.stroke();
+  // 分工說明
+  y=y+tableH+60;
+  ctx.textAlign='left'; ctx.fillStyle='#5c4a36'; ctx.font=`500 26px ${MINCHO}`;
+  ctx.save(); ctx.letterSpacing='4px'; ctx.fillText('分工說明',X+4,y); ctx.restore();
+  ctx.strokeStyle='rgba(180,150,110,.5)'; ctx.setLineDash([5,6]); ctx.beginPath(); ctx.moveTo(X+140,y-9); ctx.lineTo(X+TW,y-9); ctx.stroke(); ctx.setLineDash([]);
+  y+=30;
+  rr(ctx,X,y,TW,legendH+36,14); ctx.fillStyle='rgba(255,253,248,.85)'; ctx.fill(); ctx.strokeStyle='rgba(180,150,110,.35)'; ctx.lineWidth=1; ctx.stroke();
+  let ly=y+20;
+  legend.forEach(l=>{
+    ly+=34;
+    const col=l.k?(colors[l.k]||'#9a8878'):'#fff';
+    ctx.fillStyle=col; ctx.beginPath(); ctx.arc(X+36,ly-9,9,0,Math.PI*2); ctx.fill();
+    if(!l.k){ ctx.strokeStyle='#b8a88a'; ctx.lineWidth=1.5; ctx.stroke(); }
+    ctx.fillStyle='#3a3028'; ctx.font=`600 24px ${SERIF}`;
+    ctx.fillText(l.k===ALL?'大家一起':(l.k||'還沒認領'),X+58,ly);
+    ctx.fillStyle='#6b5a48'; ctx.font=`400 23px ${SERIF}`;
+    l.lines.forEach((t,i)=>{ if(i) ly+=34; ctx.fillText(t,X+60+190,ly); });
+    ly+=14;
+  });
+  // 底部
+  const fy=H-120;
+  for(let i=0;i<14;i++){ const px=30+i*(W-60)/13; pine(ctx,px,fy+70,30+((i*37)%5)*8,i%2?'#6f7f5c':'#4e6345'); }
+  ctx.fillStyle='#6f7f5c'; ctx.fillRect(0,fy+70,W,3);
+  ctx.textAlign='center'; ctx.fillStyle='#8b6f4e'; ctx.font=`400 18px ${SERIF}`;
+  ctx.save(); ctx.letterSpacing='5px'; ctx.fillText('ENJOY THE OUTDOORS  ✦  好好吃、好好玩',W/2,fy+106); ctx.restore();
+  return cv;
+}
+async function openPoster(){
+  showToast('菜單圖生成中…');
+  const cv=await makePoster(); if(!cv) return;
+  const url=cv.toDataURL('image/png');
+  const name=(tripName||'露營菜單').replace(/[\\/:*?"<>|]/g,'')+'-菜單.png';
+  const ov=h('div',{class:'poster-ov',onclick:e=>{ if(e.target===ov) ov.remove(); }},
+    h('div',{class:'poster-box'},
+      h('div',{class:'poster-top'},h('span',{text:'🖼 菜單圖'}),h('button',{class:'x-btn',text:'✕',onclick:()=>ov.remove()})),
+      h('div',{class:'poster-scroll'},h('img',{src:url,alt:'露營菜單圖'})),
+      h('div',{class:'poster-hint',text:'手機也可以長按圖片 → 儲存或分享'}),
+      h('div',{class:'poster-acts'},
+        h('button',{class:'btn btn-outline',text:'⬇ 下載圖片',onclick:()=>{ const a=h('a',{href:url,download:name}); document.body.appendChild(a); a.click(); a.remove(); }}),
+        h('button',{class:'btn btn-solid',text:'📤 分享到 LINE',onclick:async()=>{
+          try{
+            const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+            const file=new File([blob],name,{type:'image/png'});
+            if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:tripName||'露營菜單'}); }
+            else { showToast('這台裝置不支援直接分享，請按「下載圖片」或長按圖片'); }
+          }catch(e){ if(e&&e.name!=='AbortError') showToast('分享沒成功，請改用下載'); }
+        }})
+      )
+    ));
+  document.body.appendChild(ov);
 }
 
 /* ══ 複製與分享 ══ */
