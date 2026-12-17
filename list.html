@@ -349,6 +349,64 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
   .meal-head .text-btn .sm{display:inline;}
 }
 .meal-head .text-btn .sm{display:none;}
+
+/* ── 菜單規劃 視覺優化 ── */
+.day-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:1.2rem;}
+.day-nav .lbl{font-size:12px;color:var(--muted);letter-spacing:1px;}
+.day-jump{display:flex;flex-direction:column;align-items:center;line-height:1.3;padding:6px 14px;border:1px solid var(--brown);background:var(--card);color:var(--brown);border-radius:8px;font-size:14px;letter-spacing:2px;cursor:pointer;}
+.day-jump small{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.day-jump:hover{background:var(--brown);color:var(--paper);}
+.day-jump:hover small{color:rgba(250,247,240,.7);}
+.day{scroll-margin-top:150px;background:transparent;border:none;border-radius:12px;overflow:visible;margin-bottom:2rem;box-shadow:0 3px 12px rgba(92,74,54,.10);}
+.day-head{background:var(--brown);color:var(--paper);border:none;border-radius:12px 12px 0 0;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap;}
+.day-badge{display:flex;flex-direction:column;line-height:1.15;}
+.day-badge small{font-size:11px;letter-spacing:4px;color:#c9d6b8;font-weight:600;}
+.day-badge b{font-family:'Shippori Mincho',serif;font-size:26px;font-weight:500;letter-spacing:5px;}
+.day-head .day-date{margin-left:0;background:rgba(250,247,240,.16);color:var(--paper);border-radius:20px;padding:4px 12px;font-size:13px;letter-spacing:1px;white-space:nowrap;}
+.day-del{margin-left:auto;background:none;border:none;color:rgba(250,247,240,.5);font-size:12px;letter-spacing:1px;cursor:pointer;white-space:nowrap;padding:4px;}
+.day-del:hover{color:#fff;}
+.day-notebar{display:flex;align-items:center;gap:8px;background:#efe6d4;padding:8px 18px;border-left:1px solid var(--line);border-right:1px solid var(--line);font-size:13px;}
+.day-notebar .day-note{flex:1;border:none;background:transparent;font-size:13px;color:var(--brown);padding:2px 0;}
+.day-body{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:4px 16px 14px;}
+.meal{padding:16px 0 10px;border-bottom:2px solid var(--line2);}
+.meal:last-of-type{border-bottom:none;}
+.meal-title{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.meal-title .mt{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:600;color:var(--brown);letter-spacing:2px;}
+.meal-title .mt.none{font-size:14px;font-weight:400;color:var(--red);letter-spacing:1px;}
+.meal-title .mi{font-size:18px;}
+.meal-title .mcount{font-size:12px;color:var(--muted);letter-spacing:1px;}
+.meal .meal-head{margin-bottom:12px;}
+.meal .chip-btn{padding:3px 10px;font-size:12px;}
+.dish{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px 12px;margin:0 0 12px;box-shadow:0 1px 4px rgba(92,74,54,.07);}
+.dish-top{gap:8px;}
+.dish-ico{font-size:18px;flex-shrink:0;}
+.dish-name{font-size:18px;font-weight:600;letter-spacing:1px;color:var(--ink);border-bottom:1px dashed transparent;padding:4px 0;}
+.dish-name:focus{border-bottom-color:var(--accent);}
+.dish-name::placeholder{font-weight:400;font-size:16px;}
+.dish-meta{margin-top:10px;}
+.ing2{background:#f5eee1;border-radius:8px;padding:10px 12px 10px;margin-top:12px;}
+.ing2 .ing-label{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--accent);font-weight:600;letter-spacing:2px;margin-bottom:4px;}
+.ing2 .ing-label small{font-size:11px;font-weight:400;color:var(--muted);letter-spacing:1px;}
+.ing2 .irow{border-bottom:1px dashed rgba(139,111,78,.22);padding:5px 0 5px 6px;}
+.ing2 .irow input{font-size:13.5px;border-bottom-color:transparent;}
+.ing2 .irow input:focus{border-bottom-color:var(--accent);}
+.ing2 .iname{color:#5a4a3a;}
+.ing2 .iqty{color:var(--green);font-weight:600;background:rgba(255,253,248,.7);border-radius:4px;}
+.ing2 .iunit{color:var(--green);background:rgba(255,253,248,.7);border-radius:4px;}
+.ing2 .iadd{margin-top:8px;}
+.ing2 .iadd input{font-size:13.5px;}
+.add-dish{display:block;width:100%;padding:9px;border:1.5px dashed rgba(139,111,78,.4);border-radius:8px;background:transparent;color:var(--accent);font-size:14px;letter-spacing:2px;cursor:pointer;margin-top:2px;}
+.add-dish:hover{background:var(--tint);color:var(--brown);}
+.add-meal{margin-top:8px;font-size:14px;}
+@media (max-width:560px){
+  .day-head{padding:12px 14px;gap:8px;}
+  .day-badge b{font-size:22px;letter-spacing:3px;}
+  .day-head .day-date{font-size:12px;padding:3px 9px;}
+  .day-notebar{padding:8px 14px;}
+  .day-body{padding:4px 12px 12px;}
+  .dish{padding:10px 11px;}
+  .ing2{padding:8px 10px;}
+}
 </style>
 </head>
 <body>
@@ -721,29 +779,38 @@ function refreshNames(){
 function renderMenu(){
   const c=document.getElementById('menu-container'); c.innerHTML='';
   if(!state.menu.length) c.appendChild(h('div',{class:'empty',text:'還沒有天數，按下面「＋ 新增一天」開始 ✦'}));
+  if(state.menu.length>1){
+    const nav=h('div',{class:'day-nav'},h('span',{class:'lbl',text:'跳到：'}));
+    state.menu.forEach((day,di)=>nav.appendChild(h('button',{class:'day-jump',onclick:()=>{
+      const el=document.getElementById('day-'+day.id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    }},dayName(di),dayDate(di)?h('small',{text:dayDate(di).replace(/（.*）/,'')}):null)));
+    c.appendChild(nav);
+  }
   state.menu.forEach((day,di)=>c.appendChild(buildDay(day,di)));
   const n=state.menu.length;
   document.getElementById('add-day-btn').textContent='＋ 新增'+dayName(n);
 }
 function renderMenuHeadsOnly(){
-  document.querySelectorAll('.day-date').forEach((el,i)=>el.textContent=dayDate(i));
+  document.querySelectorAll('.day-date').forEach((el,i)=>{ el.textContent=dayDate(i); el.style.display=dayDate(i)?'':'none'; });
 }
 function buildDay(day,di){
   const hasContent=day.meals.some(m=>m.dishes.some(d=>d.name.trim()));
-  const sec=h('section',{class:'day'},
+  const sec=h('section',{class:'day',id:'day-'+day.id},
     h('div',{class:'day-head'},
-      h('div',{class:'day-title'},dayName(di),h('span',{class:'day-date',text:dayDate(di)})),
-      h('input',{class:'day-note','data-k':'note-'+day.id,value:day.note,placeholder:'備註（例：中午到營地）',
-        oninput:e=>{ day.note=e.target.value; scheduleSync(); }}),
-      h('button',{class:'text-btn',text:'✕ 刪除這天',onclick:()=>{
+      h('div',{class:'day-badge'},h('small',{text:'DAY '+(di+1)}),h('b',{text:dayName(di)})),
+      h('span',{class:'day-date',text:dayDate(di),style:dayDate(di)?null:'display:none'}),
+      h('button',{class:'day-del',text:'✕ 刪除這天',onclick:()=>{
         if(hasContent && !confirm(`${dayName(di)}已經有菜色，確定要刪除嗎？`)) return;
         state.menu.splice(state.menu.indexOf(day),1); renderAll(); scheduleSync();
       }})
-    )
+    ),
+    h('div',{class:'day-notebar'},h('span',{text:'📝'}),
+      h('input',{class:'day-note','data-k':'note-'+day.id,value:day.note,placeholder:'這天的備註（例：中午到營地、晚上看星星）',
+        oninput:e=>{ day.note=e.target.value; scheduleSync(); }}))
   );
   const body=h('div',{class:'day-body'});
   day.meals.forEach(meal=>body.appendChild(buildMeal(meal,day)));
-  body.appendChild(h('button',{class:'add-line',text:'＋ 新增一餐',onclick:()=>{ day.meals.push(newMeal('')); renderMenu(); scheduleSync(); }}));
+  body.appendChild(h('button',{class:'add-line add-meal',text:'＋ 新增一餐',onclick:()=>{ day.meals.push(newMeal('')); renderMenu(); scheduleSync(); }}));
   sec.appendChild(body);
   return sec;
 }
@@ -763,9 +830,13 @@ function buildMeal(meal,day){
     if(meal.dishes.some(d=>d.name.trim()) && !confirm(`確定刪除「${mealName(meal)}」和裡面的菜色？`)) return;
     day.meals.splice(day.meals.indexOf(meal),1); renderAll(); scheduleSync();
   }},h('span',{class:'lg',text:'刪除這餐'}),h('span',{class:'sm',text:'✕'})));
-  const wrap=h('div',{class:'meal'},head);
+  const ICON={'早餐':'🌅','午餐':'☀️','晚餐':'🌙','宵夜':'🌃','點心':'🍪','其他':'🍽'};
+  const title=h('div',{class:'meal-title'},
+    meal.types.length?h('span',{class:'mt'},h('span',{class:'mi',text:ICON[meal.types[0]]||'🍽'}),mealName(meal)):h('span',{class:'mt none',text:'👇 先選這一餐是哪一餐'}),
+    h('span',{class:'mcount',text:meal.dishes.filter(d=>d.name.trim()).length?meal.dishes.filter(d=>d.name.trim()).length+' 道菜':''}));
+  const wrap=h('div',{class:'meal'},title,head);
   meal.dishes.forEach(d=>wrap.appendChild(buildDish(d,meal)));
-  wrap.appendChild(h('button',{class:'add-line',text:'＋ 新增菜色',onclick:()=>{
+  wrap.appendChild(h('button',{class:'add-dish',text:'＋ 新增菜色',onclick:()=>{
     const d=newDish(); meal.dishes.push(d); renderMenu(); scheduleSync(); focusK('dish-'+d.id);
   }}));
   return wrap;
@@ -872,7 +943,7 @@ function buildDish(dish,meal){
     h('option',{value:'__new',text:'✎ 新增成員…'})
   );
   // 備料
-  const ingWrap=h('div',{class:'ing2'},h('div',{class:'ing-label',text:'🥕 備料（食材｜數量｜單位）'}));
+  const ingWrap=h('div',{class:'ing2'},h('div',{class:'ing-label'},'🥕 備料',h('small',{text:dish.items.length?`${dish.items.length} 樣`:'這道菜要買的東西'})));
   dish.items.forEach(it=>{
     const overridden=(it.buyer||'').trim() && it.buyer.trim()!==dish.who.trim();
     ingWrap.appendChild(h('div',{class:'irow'},
@@ -882,11 +953,11 @@ function buildDish(dish,meal){
         oninput:e=>{ it.qty=e.target.value; scheduleSync(); }}),
       h('input',{class:'iunit','data-k':'iu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',
         oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
-      h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }}),
-      buyerSelect(overridden?it.buyer:'', dish.who.trim()?`🛒 ${dish.who.trim()===ALL?'大家':dish.who.trim()} 買（同料理）`:'🛒 同料理的人買', x=>{ it.buyer=(x===dish.who.trim())?'':x; })
+      buyerSelect(overridden?it.buyer:'', dish.who.trim()?`🛒 ${dish.who.trim()===ALL?'大家':dish.who.trim()} 買（同料理）`:'🛒 同料理的人買', x=>{ it.buyer=(x===dish.who.trim())?'':x; }),
+      h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }})
     ));
   });
-  const ni=h('input',{'data-k':'ing-'+dish.id,list:'ing-dl',placeholder:'＋ 加備料（例：蛋），按 Enter',
+  const ni=h('input',{'data-k':'ing-'+dish.id,list:'ing-dl',placeholder:'＋ 加備料（例：蛋 3盒），按 Enter',
     onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); addIt(); } }});
   const addIt=()=>{
     const parts=ni.value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
@@ -900,7 +971,8 @@ function buildDish(dish,meal){
 
   return h('div',{class:'dish'},
     h('div',{class:'dish-top'},
-      h('input',{class:'dish-name','data-k':'dish-'+dish.id,value:dish.name,placeholder:'菜名（例：烤肉串）',
+      h('span',{class:'dish-ico',text:'🍳'}),
+      h('input',{class:'dish-name','data-k':'dish-'+dish.id,value:dish.name,placeholder:'輸入菜名（例：烤肉串）',
         oninput:e=>{ dish.name=e.target.value; scheduleSync(); }}),
       h('button',{class:'x-btn',text:'✕',title:'刪除這道菜',onclick:()=>{
         if(dish.name.trim() && !confirm(`確定刪除「${dish.name}」？`)) return;
