@@ -151,7 +151,10 @@ input:focus{outline:none;}
 .cb.on{background:var(--green);border-color:var(--green);}
 .cb.on::after{content:'✓';color:#fff;font-size:12px;line-height:1;}
 .check-row .t{font-size:14px;letter-spacing:1px;transition:color .2s;}
-.check-row.on .t{color:#b8a88a;text-decoration:line-through;}
+.check-row.on .t{color:#b8a88a;}
+.check-row.on .t>span:first-child,.check-row.on .t>.subline .sub{text-decoration:line-through;}
+.check-row.on .t:not(:has(>span)){text-decoration:line-through;}
+.check-row.on .price:not(.set){opacity:.6;}
 .empty{font-size:13px;color:var(--muted);letter-spacing:1px;text-align:center;padding:1.5rem 1rem;line-height:1.8;background:var(--tint);border-radius:6px;}
 .gear{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:1rem;}
 .gear-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
@@ -304,6 +307,13 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .food-row .buyer-sel{min-width:86px;}
 .rename-btn{border:none;background:none;color:var(--faint);font-size:14px;cursor:pointer;padding:0 4px;line-height:1;}
 .rename-btn:hover{color:var(--accent);}
+.check-row .subline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.price{display:inline-flex;align-items:center;gap:2px;border:1px dashed var(--line);border-radius:12px;padding:0 6px;background:var(--paper);cursor:text;}
+.price span{font-size:11px;}
+.price input{border:none!important;background:transparent;width:58px;font-size:12px;padding:2px 0!important;color:var(--brown);text-decoration:none;}
+.price.set{border-style:solid;border-color:#d9b46a;background:rgba(196,150,60,.1);}
+.price.set input{color:#8a6a24;font-weight:600;}
+.check-row.on .price input{text-decoration:none;}
 .rename-btn.on{color:#fff;background:var(--green);border-radius:4px;}
 .edit-box{background:#f5eee1;border:1px solid #e0d2b8;border-radius:8px;padding:10px 12px;margin:2px 0 10px 30px;}
 .edit-row{display:flex;align-items:center;gap:8px;padding:4px 0;}
@@ -588,7 +598,7 @@ function normMeal(m){
     if(typeof d==='string') return d.trim()?Object.assign(newDish(),{name:d}):null;
     return {id:d.id||uid(),name:d.name||'',who:d.who||'',payer:d.payer||'',cost:d.cost??'',ready:!!d.ready,
       eaters:(d.eaters!=null&&d.eaters!=='')?Math.max(1,parseInt(d.eaters)||1):null,
-      items:arr(d.items).map(i=>{ const it={id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||''}; splitQty(it); return it; })};
+      items:arr(d.items).map(i=>{ const it={id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',price:i.price??'',payer:i.payer||''}; splitQty(it); return it; })};
   }).filter(Boolean);
   return {id:m.id||uid(),types,custom,dishes};
 }
@@ -604,7 +614,7 @@ function normalize(d){
   s.split.expenses=arr(sp.expenses).map(e=>({id:e.id||uid(),what:e.what||'',payer:e.payer||'',amount:e.amount??'',only:arr(e.only)}));
   s.split.paid=sp.paid||{};
   s.ignoreSim=arr(d.ignoreSim);
-  s.extras=arr(d.extras).map(i=>{ const it={id:i.id||uid(),text:i.text||'',qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',checked:!!i.checked}; splitQty(it); return it; });
+  s.extras=arr(d.extras).map(i=>{ const it={id:i.id||uid(),text:i.text||'',qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',checked:!!i.checked,price:i.price??'',payer:i.payer||''}; splitQty(it); return it; });
   return s;
 }
 
@@ -1038,10 +1048,19 @@ function prepCount(){
   state.extras.forEach(i=>{ if(i.text.trim()){ total++; if(i.checked) done++; } });
   return {total,done};
 }
-function checkRow(text,on,toggle,sub,tail){
+function checkRow(text,on,toggle,sub,tail,under){
   return h('div',{class:'check-row'+(on?' on':'')+(tail?' has-tail':''),role:'checkbox','aria-checked':on?'true':'false',onclick:()=>{ toggle(); renderPrep(); scheduleSync(); }},
-    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t'},text,sub?h('small',{class:'sub',text:sub}):null),
+    h('span',{class:'cb'+(on?' on':'')}),h('span',{class:'t'},typeof text==='string'?h('span',{text}):text,sub||under?h('span',{class:'subline'},sub?h('small',{class:'sub',text:sub}):null,under||null):null),
     tail?h('span',{class:'tail',onclick:e=>e.stopPropagation()},tail):null);
+}
+// 金額（一組只記一個數字，存在第一項）
+function priceOf(rows){ return rows.reduce((t,x)=>t+num(x.it.price),0); }
+function priceInput(rows,key){
+  const cur=priceOf(rows);
+  return h('label',{class:'price'+(cur>0?' set':''),onclick:e=>e.stopPropagation()},h('span',{text:'💲'}),
+    h('input',{'data-k':'pr-'+key,inputmode:'numeric',value:cur>0?String(cur):'',placeholder:'金額',
+      oninput:e=>{ rows.forEach((x,i)=>x.it.price=i===0?e.target.value:''); scheduleSync(); },
+      onchange:()=>{ if(currentTab==='split') renderSplit(); updateBadges(); }}));
 }
 // 換人買（一整組一起換）
 function reassign(rows,x){
@@ -1211,7 +1230,7 @@ function renderPersonView(c){
         const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
         const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
           .map(o=>o.has?`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`:`${groupLabel(o.rows[0].buyer)}也要買`);
-        body.appendChild(checkRow(h('span',{},gm.name,renameBtn(gm.rows,gm.name),h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name)));
+        body.appendChild(checkRow(h('span',{},gm.name,renameBtn(gm.rows,gm.name),h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name),priceInput(gm.rows,gm.rows[0].it.id)));
         const eb=editBox(gm.rows,gm.name); if(eb) body.appendChild(eb);
       });
     }
@@ -1229,6 +1248,7 @@ function renderPersonView(c){
             oninput:e=>{ it.text=e.target.value; scheduleSync(); },onchange:()=>{ it.text=it.text.trim(); splitQty(it); renderAll(); scheduleSync(); }}),
           h('input',{class:'iqty','data-k':'xq-'+it.id,value:it.qty,placeholder:'數量',oninput:e=>{ it.qty=e.target.value; scheduleSync(); }}),
           h('input',{class:'iunit','data-k':'xu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
+          priceInput([{it}],it.id),
           h('button',{class:'x-btn',text:'✕','aria-label':'刪除',onclick:()=>{ state.extras.splice(state.extras.indexOf(it),1); renderAll(); scheduleSync(); }}),
           buyerSelect(it.buyer,null,x=>{ it.buyer=x; }),
           others.length?h('em',{class:'also',text:'⚠ '+[...new Set(others.map(o=>groupLabel(o.buyer)))].join('、')+' 也要買'}):null
@@ -1326,7 +1346,12 @@ function allExpenses(){
   dishEntries().forEach(({dish,when})=>{
     const a=num(dish.cost); if(!(a>0)) return;
     const shared=dish.who.trim()===ALL;
-    list.push({auto:true,dish,shared,what:`${dish.name||'未命名'}（${when}）`,payer:shared?dish.payer.trim():dish.who.trim(),amount:a,only:[]});
+    list.push({auto:true,dish,src:dish,shared,what:`${dish.name||'未命名'}（${when}）`,payer:shared?dish.payer.trim():dish.who.trim(),amount:a,only:[]});
+  });
+  allIngredients().forEach(x=>{
+    const a=num(x.it.price); if(!(a>0)) return;
+    const shared=x.buyer===ALL;
+    list.push({auto:true,fromList:true,src:x.it,shared,what:`🛒 ${x.it.text.trim()}`+(x.extra?'':`（${x.dish.name||'未命名'}）`),payer:shared?(x.it.payer||'').trim():x.buyer,amount:a,only:[]});
   });
   state.split.expenses.forEach(e=>{ const a=num(e.amount); if(a>0) list.push({auto:false,what:e.what||'其他花費',payer:e.payer.trim()===ALL?'':e.payer.trim(),shared:e.payer.trim()===ALL,amount:a,only:e.only||[]}); });
   return list;
@@ -1453,18 +1478,20 @@ function renderSplit(){
   const expBox=h('div',{class:'box'},h('div',{class:'box-title'},'③ 花了哪些錢？',h('small',{text:'菜的花費會自動帶進來'})));
   const autos=allExpenses().filter(e=>e.auto);
   if(autos.length){
-    expBox.appendChild(h('div',{class:'ing-label',style:'margin-bottom:4px',text:'🍳 來自菜單（金額要改請到菜單規劃）'}));
+    let lastKind=null;
     autos.forEach(e=>{
+      const kind=e.fromList?'list':'menu';
+      if(kind!==lastKind){ expBox.appendChild(h('div',{class:'ing-label',style:'margin:'+(lastKind?'12px':'0')+' 0 4px',text:kind==='menu'?'🍳 來自菜單（金額在菜單規劃改）':'🧺 來自準備清單（金額在準備清單改）'})); lastKind=kind; }
       let who;
       if(e.shared){
         who=h('label',{class:'pill'+(e.payer?'':' need')},h('span',{text:e.payer?'👤 付的人':'⏳ 誰付的？'}),
-          h('input',{'data-k':'dp-'+e.dish.id,list:'payer-dl',value:e.dish.payer,placeholder:'付了再填',style:'width:70px',
-            oninput:ev=>{ e.dish.payer=ev.target.value; scheduleSync(); },onchange:()=>{ e.dish.payer=e.dish.payer.trim(); refreshNames(); renderSplit(); }}));
-      } else who=e.payer?h('span',{class:'p',text:e.payer+' 付'}):h('span',{class:'warn',text:'⚠ 沒填誰準備'});
+          h('input',{'data-k':'dp-'+e.src.id,list:'payer-dl',value:e.src.payer||'',placeholder:'付了再填',style:'width:70px',
+            oninput:ev=>{ e.src.payer=ev.target.value; scheduleSync(); },onchange:()=>{ e.src.payer=(e.src.payer||'').trim(); refreshNames(); renderSplit(); }}));
+      } else who=e.payer?h('span',{class:'p',text:e.payer+' 付'}):h('span',{class:'warn',text:e.fromList?'⚠ 沒有指定誰買':'⚠ 沒填誰準備'});
       expBox.appendChild(h('div',{class:'exp-auto'},
         h('span',{class:'w'},e.what,e.shared?h('span',{class:'tag-all',text:'👥 大家'}):null),who,h('span',{class:'a',text:money(e.amount)})));
     });
-  } else expBox.appendChild(h('div',{class:'hint',text:'在菜單規劃的每道菜填「$ 花費」，就會自動出現在這裡。'}));
+  } else expBox.appendChild(h('div',{class:'hint',text:'在菜單規劃的每道菜填「$ 花費」，或在準備清單的東西填「💲金額」，就會自動出現在這裡。'}));
   expBox.appendChild(h('div',{class:'ing-label',style:'margin:12px 0 2px',text:'🧾 其他花費（營位費、木炭、冰塊、油錢…）'}));
   sp.expenses.forEach(e=>{
     const ws=h('div',{class:'who-split'},h('span',{class:'lbl',text:tentMode?'哪幾頂分：':'誰要分：'}));
