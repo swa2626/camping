@@ -1265,6 +1265,7 @@ function renderPersonView(c){
           h('input',{class:'iunit','data-k':'xu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
           priceInput([{it}],it.id),
           h('button',{class:'x-btn',text:'✕','aria-label':'刪除',onclick:()=>{ state.extras.splice(state.extras.indexOf(it),1); renderAll(); scheduleSync(); }}),
+          storeSelect(it.store,x=>{ it.store=x; }),
           buyerSelect(it.buyer,null,x=>{ it.buyer=x; }),
           others.length?h('em',{class:'also',text:'⚠ '+[...new Set(others.map(o=>groupLabel(o.buyer)))].join('、')+' 也要買'}):null
         ));
