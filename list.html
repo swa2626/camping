@@ -264,7 +264,19 @@ table.res td small{display:block;font-size:11px;color:var(--muted);}
 .xrow .also{font-style:normal;font-size:11px;color:#a5752a;background:rgba(196,150,60,.14);border-radius:3px;padding:1px 6px;}
 .iadd{display:flex;gap:8px;align-items:center;margin-top:6px;}
 .iadd input{flex:1;border:none;border-bottom:1px dashed var(--accent);background:transparent;font-size:14px;padding:5px 0;min-width:0;}
-.view-seg{margin-bottom:1rem;}
+.view-seg{margin-bottom:1rem;grid-template-columns:repeat(3,1fr)!important;}
+.view-seg button{font-size:13px;padding:10px 4px;}
+.store-sel{font-size:12px!important;color:var(--muted);border:1px solid var(--line)!important;border-radius:12px;padding:2px 6px!important;max-width:130px;cursor:pointer;background:var(--paper);}
+.store-sel.set{color:var(--green);border-color:rgba(95,118,80,.5)!important;background:rgba(95,118,80,.08);}
+.subtools{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.store-sec{border:1px solid var(--line);border-radius:8px;padding:6px 12px 8px;margin:10px 0;background:#fff;}
+.store-sec.none{background:transparent;border-style:dashed;}
+.store-head{display:flex;align-items:center;gap:8px;padding:4px 0 6px;border-bottom:1px dashed var(--line2);margin-bottom:4px;flex-wrap:wrap;}
+.store-name{font-size:16px;font-weight:600;color:var(--brown);letter-spacing:1px;}
+.store-name.none{font-size:13px;font-weight:400;color:var(--red);}
+.store-cnt{font-size:12px;color:var(--muted);flex:1;}
+.price.receipt input{width:72px;font-size:13px;}
+.price.receipt span{font-size:12px;}
 .mini-title{font-size:12px;color:var(--muted);letter-spacing:1px;margin:10px 0 2px;}
 .check-row .t{display:flex;flex-direction:column;}
 .check-row .t>span{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
@@ -573,7 +585,7 @@ function mealName(m){
 }
 
 /* ══ 資料格式（含舊資料轉換）══ */
-function blankState(){ return {ignoreSim:[],extras:[],meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
+function blankState(){ return {ignoreSim:[],extras:[],receipts:{},meta:{start:'',end:'',loc:'',ppl:''},menu:[],prep:[],split:{mode:'person',members:[],tents:[],expenses:[],paid:{}}}; }
 function newMeal(type){ return {id:uid(),types:type?[type]:[],custom:'',dishes:[]}; }
 function newDay(){ return {id:uid(),note:'',meals:[newMeal('早餐'),newMeal('午餐'),newMeal('晚餐')]}; }
 function newDish(){ return {id:uid(),name:'',who:'',payer:'',cost:'',eaters:null,ready:false,items:[]}; }
@@ -598,7 +610,7 @@ function normMeal(m){
     if(typeof d==='string') return d.trim()?Object.assign(newDish(),{name:d}):null;
     return {id:d.id||uid(),name:d.name||'',who:d.who||'',payer:d.payer||'',cost:d.cost??'',ready:!!d.ready,
       eaters:(d.eaters!=null&&d.eaters!=='')?Math.max(1,parseInt(d.eaters)||1):null,
-      items:arr(d.items).map(i=>{ const it={id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',price:i.price??'',payer:i.payer||''}; splitQty(it); return it; })};
+      items:arr(d.items).map(i=>{ const it={id:i.id||uid(),text:i.text||'',checked:!!i.checked,qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',price:i.price??'',payer:i.payer||'',store:i.store||''}; splitQty(it); return it; })};
   }).filter(Boolean);
   return {id:m.id||uid(),types,custom,dishes};
 }
@@ -614,7 +626,8 @@ function normalize(d){
   s.split.expenses=arr(sp.expenses).map(e=>({id:e.id||uid(),what:e.what||'',payer:e.payer||'',amount:e.amount??'',only:arr(e.only)}));
   s.split.paid=sp.paid||{};
   s.ignoreSim=arr(d.ignoreSim);
-  s.extras=arr(d.extras).map(i=>{ const it={id:i.id||uid(),text:i.text||'',qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',checked:!!i.checked,price:i.price??'',payer:i.payer||''}; splitQty(it); return it; });
+  s.extras=arr(d.extras).map(i=>{ const it={id:i.id||uid(),text:i.text||'',qty:i.qty??'',unit:i.unit||'',buyer:i.buyer||'',checked:!!i.checked,price:i.price??'',payer:i.payer||'',store:i.store||''}; splitQty(it); return it; });
+  s.receipts={}; Object.entries(d.receipts||{}).forEach(([k,v])=>{ if(v) s.receipts[k]={id:v.id||('rc-'+k.replace(/%/g,'')),buyer:v.buyer||'',store:v.store||'',price:v.price??'',payer:v.payer||''}; });
   return s;
 }
 
@@ -993,6 +1006,7 @@ function buildDish(dish,meal){
         oninput:e=>{ it.qty=e.target.value; scheduleSync(); }}),
       h('input',{class:'iunit','data-k':'iu-'+it.id,list:'unit-dl',value:it.unit,placeholder:'單位',
         oninput:e=>{ it.unit=e.target.value; scheduleSync(); }}),
+      storeSelect(it.store,x=>{ it.store=x; }),
       buyerSelect(overridden?it.buyer:'', dish.who.trim()?`🛒 ${dish.who.trim()===ALL?'大家':dish.who.trim()} 買（同料理）`:'🛒 同料理的人買', x=>{ it.buyer=(x===dish.who.trim())?'':x; }),
       h('button',{class:'x-btn',text:'✕','aria-label':'刪除備料',onclick:()=>{ dish.items.splice(dish.items.indexOf(it),1); renderAll(); scheduleSync(); }})
     ));
@@ -1003,7 +1017,7 @@ function buildDish(dish,meal){
     const parts=ni.value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean);
     if(!parts.length) return;
     let last=null;
-    parts.forEach(p=>{ last={id:uid(),text:p,qty:'',unit:'',buyer:'',checked:false}; splitQty(last); dish.items.push(last); });
+    parts.forEach(p=>{ last={id:uid(),text:p,qty:'',unit:'',buyer:'',store:'',checked:false}; splitQty(last); dish.items.push(last); });
     ni.value=''; refreshIngNames(); renderAll(); scheduleSync();
     focusK(parts.length===1?'iq-'+last.id:'ing-'+dish.id);
   };
@@ -1171,10 +1185,11 @@ function renderPrep(){
   } else {
     c.appendChild(h('div',{class:'seg view-seg'},
       h('button',{class:prepView==='person'?'on':'',onclick:()=>{ prepView='person'; renderPrep(); }},'👤 依人看',h('small',{text:'每個人要買什麼'})),
-      h('button',{class:prepView==='food'?'on':'',onclick:()=>{ prepView='food'; renderPrep(); }},'🧾 依食材看',h('small',{text:'採購總表・避免重複買'}))
+      h('button',{class:prepView==='store'?'on':'',onclick:()=>{ prepView='store'; renderPrep(); }},'🏪 依店家看',h('small',{text:'去哪買・收據金額'})),
+      h('button',{class:prepView==='food'?'on':'',onclick:()=>{ prepView='food'; renderPrep(); }},'🧾 依食材看',h('small',{text:'檢查重複買'}))
     ));
     const sb=simBox(); if(sb) c.appendChild(sb);
-    if(prepView==='food') renderFoodView(c); else renderPersonView(c);
+    if(prepView==='food') renderFoodView(c); else if(prepView==='store') renderStoreView(c); else renderPersonView(c);
   }
 
   if(prepView==='person' && prepFilter==='全部'){
@@ -1230,7 +1245,7 @@ function renderPersonView(c){
         const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
         const others=mergeRows(ings.filter(x=>x.buyer!==name && normName(x.it.text)===normName(gm.name)).map(x=>Object.assign({},x,{it:Object.assign({},x.it,{text:x.buyer})})))
           .map(o=>o.has?`${groupLabel(o.rows[0].buyer)}也要買 ${qtyText(o)}`:`${groupLabel(o.rows[0].buyer)}也要買`);
-        body.appendChild(checkRow(h('span',{},gm.name,renameBtn(gm.rows,gm.name),h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name),priceInput(gm.rows,gm.rows[0].it.id)));
+        body.appendChild(checkRow(h('span',{},gm.name,renameBtn(gm.rows,gm.name),h('b',{class:'qty',text:qtyText(gm)}),others.length?h('em',{class:'also',text:'⚠ '+others.join('、')}):null),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,swapSelect(gm.rows,name),h('span',{class:'subtools'},storeSelect((gm.rows.find(x=>(x.it.store||'').trim())||{it:{}}).it.store,x=>gm.rows.forEach(r=>r.it.store=x)),priceInput(gm.rows,gm.rows[0].it.id))));
         const eb=editBox(gm.rows,gm.name); if(eb) body.appendChild(eb);
       });
     }
@@ -1261,7 +1276,7 @@ function renderPersonView(c){
         onkeydown:e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); addX(); } }});
       const addX=()=>{
         const parts=ni.value.split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean); if(!parts.length) return;
-        parts.forEach(p=>{ const it={id:uid(),text:p,qty:'',unit:'',buyer:name,checked:false}; splitQty(it); state.extras.push(it); });
+        parts.forEach(p=>{ const it={id:uid(),text:p,qty:'',unit:'',buyer:name,store:'',checked:false}; splitQty(it); state.extras.push(it); });
         renderAll(); scheduleSync(); focusK('xadd-'+keyOf(name));
       };
       body.appendChild(h('div',{class:'iadd'},ni,h('button',{class:'btn btn-outline btn-sm',text:'加入',onclick:addX})));
@@ -1340,6 +1355,78 @@ function buildGear(sec){
   return box;
 }
 
+/* ══ 店家 & 收據 ══ */
+const DEFAULT_STORES=['全聯','市場','好市多','家樂福','超商'];
+function storeIcon(s){ return {'全聯':'🏪','市場':'🥬','好市多':'🛒','家樂福':'🛒','超商':'🏪','大潤發':'🛒','肉舖':'🥩','麵包店':'🥖'}[s]||'🏬'; }
+function allStores(){
+  const set=new Set(DEFAULT_STORES);
+  allIngredients().forEach(x=>(x.it.store||'').trim()&&set.add(x.it.store.trim()));
+  Object.values(state.receipts||{}).forEach(r=>r&&r.store&&set.add(r.store));
+  return [...set];
+}
+function storeSelect(value,onPick){
+  const v=(value||'').trim();
+  return h('select',{class:'sel store-sel'+(v?' set':''),'aria-label':'在哪買',onclick:e=>e.stopPropagation(),onchange:e=>{
+    let x=e.target.value;
+    if(x==='__new'){ x=(prompt('店家名稱（例：好市多、肉舖）：')||'').trim(); if(!x){ renderAll(); return; } }
+    onPick(x); renderAll(); scheduleSync();
+  }},
+    h('option',{value:'',text:'📍 在哪買？',selected:!v}),
+    ...allStores().map(s=>h('option',{value:s,text:storeIcon(s)+' '+s,selected:v===s})),
+    h('option',{value:'__new',text:'✎ 新增店家…'}));
+}
+function receiptKey(buyer,store){ return encodeURIComponent((buyer||'')+'|'+(store||'')).replace(/\./g,'%2E'); }
+function receiptOf(buyer,store){
+  const k=receiptKey(buyer,store);
+  if(!state.receipts[k]) state.receipts[k]={id:'rc-'+k.replace(/%/g,''),buyer,store,price:'',payer:''};
+  return state.receipts[k];
+}
+function renderStoreView(c){
+  const ings=allIngredients();
+  c.appendChild(h('div',{class:'hint',text:'幫每樣東西選「在哪買」，同一家店的會排在一起。照收據在店家那格填總金額就好，不用知道每樣多少錢。'}));
+  const byBuyer=new Map();
+  ings.forEach(x=>{ if(!byBuyer.has(x.buyer)) byBuyer.set(x.buyer,[]); byBuyer.get(x.buyer).push(x); });
+  Object.values(state.receipts).forEach(r=>{ if(r&&num(r.price)>0&&!byBuyer.has(r.buyer)) byBuyer.set(r.buyer,[]); });
+  const order=[...memberNames().filter(n=>byBuyer.has(n)),...[...byBuyer.keys()].filter(k=>k&&k!==ALL&&!memberNames().includes(k)),...(byBuyer.has(ALL)?[ALL]:[]),...(byBuyer.has('')?['']:[])];
+  if(!order.length){ c.appendChild(h('div',{class:'empty',text:'還沒有要買的東西 ✦'})); return; }
+  order.forEach(name=>{
+    const list=byBuyer.get(name)||[];
+    const card=h('div',{class:'person'},
+      h('div',{class:'person-head'},
+        h('span',{class:'avatar'+(name?'':' none'),text:name===ALL?'👥':name?name.slice(0,1):'?'}),
+        h('span',{class:'person-name',text:groupLabel(name)}),
+        h('span',{class:'person-count',text:(()=>{ const t=Object.values(state.receipts).filter(r=>r&&r.buyer===name).reduce((s,r)=>s+num(r.price),0); return t?'收據合計 '+money(t):''; })()})));
+    const body=h('div',{class:'person-body'});
+    const byStore=new Map();
+    list.forEach(x=>{ const s=(x.it.store||'').trim(); if(!byStore.has(s)) byStore.set(s,[]); byStore.get(s).push(x); });
+    Object.values(state.receipts).forEach(r=>{ if(r&&r.buyer===name&&num(r.price)>0&&!byStore.has(r.store)) byStore.set(r.store,[]); });
+    const stores=[...byStore.keys()].sort((a,b)=>(a===''?1:0)-(b===''?1:0)||allStores().indexOf(a)-allStores().indexOf(b));
+    stores.forEach(st=>{
+      const rows=byStore.get(st);
+      const sec=h('div',{class:'store-sec'+(st?'':' none')});
+      if(st){
+        const rc=receiptOf(name,st);
+        sec.appendChild(h('div',{class:'store-head'},
+          h('span',{class:'store-name',text:storeIcon(st)+' '+st}),
+          h('span',{class:'store-cnt',text:rows.length?mergeRows(rows).length+' 樣':''}),
+          name?h('label',{class:'price receipt'+(num(rc.price)>0?' set':'')},h('span',{text:'🧾 收據'}),
+            h('input',{'data-k':'rcp-'+rc.id,inputmode:'numeric',value:rc.price,placeholder:'總金額',
+              oninput:e=>{ rc.price=e.target.value; scheduleSync(); },onchange:()=>{ renderPrep(); }})):null));
+        if(name===ALL&&num(rc.price)>0) sec.appendChild(h('div',{class:'hint',style:'margin:4px 0',text:'記得到分帳填上是誰付的'}));
+      } else sec.appendChild(h('div',{class:'store-head'},h('span',{class:'store-name none',text:'📍 還沒選在哪買'})));
+      mergeRows(rows).forEach(gm=>{
+        const on=gm.rows.every(x=>x.it.checked);
+        const from=[...new Set(gm.rows.map(x=>srcLabel(x)))].join('、');
+        sec.appendChild(checkRow(h('span',{},gm.name,h('b',{class:'qty',text:qtyText(gm)})),on,()=>gm.rows.forEach(x=>x.it.checked=!on),'用在：'+from,
+          storeSelect(st,x=>gm.rows.forEach(r=>r.it.store=x))));
+      });
+      if(!rows.length) sec.appendChild(h('div',{class:'hint',style:'margin:4px 0',text:'這家店已經沒有東西了，收據金額還是會算進分帳'}));
+      body.appendChild(sec);
+    });
+    card.appendChild(body); c.appendChild(card);
+  });
+}
+
 /* ══ 分帳 ══ */
 function allExpenses(){
   const list=[];
@@ -1352,6 +1439,11 @@ function allExpenses(){
     const a=num(x.it.price); if(!(a>0)) return;
     const shared=x.buyer===ALL;
     list.push({auto:true,fromList:true,src:x.it,shared,what:`🛒 ${x.it.text.trim()}`+(x.extra?'':`（${x.dish.name||'未命名'}）`),payer:shared?(x.it.payer||'').trim():x.buyer,amount:a,only:[]});
+  });
+  Object.values(state.receipts||{}).forEach(rc=>{
+    const a=num(rc&&rc.price); if(!(a>0)) return;
+    const shared=rc.buyer===ALL;
+    list.push({auto:true,fromList:true,src:rc,shared,what:`${storeIcon(rc.store)} ${rc.store} 收據（${groupLabel(rc.buyer)}）`,payer:shared?(rc.payer||'').trim():rc.buyer,amount:a,only:[]});
   });
   state.split.expenses.forEach(e=>{ const a=num(e.amount); if(a>0) list.push({auto:false,what:e.what||'其他花費',payer:e.payer.trim()===ALL?'':e.payer.trim(),shared:e.payer.trim()===ALL,amount:a,only:e.only||[]}); });
   return list;
@@ -1565,6 +1657,7 @@ function renameMember(oldN,newN){
   state.menu.forEach(d=>d.meals.forEach(m=>m.dishes.forEach(x=>{ if(x.who.trim()===oldN) x.who=newN; if(x.payer.trim()===oldN) x.payer=newN; x.items.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; }); })));
   state.split.expenses.forEach(e=>{ if(e.payer.trim()===oldN) e.payer=newN; e.only=e.only.map(n=>n===oldN?newN:n); });
   state.extras.forEach(i=>{ if((i.buyer||'').trim()===oldN) i.buyer=newN; });
+  Object.entries({...state.receipts}).forEach(([k,rc])=>{ if(rc&&rc.buyer===oldN){ delete state.receipts[k]; rc.buyer=newN; state.receipts[receiptKey(newN,rc.store)]=rc; } if(rc&&rc.payer===oldN) rc.payer=newN; });
   refreshNames(); renderAll(); scheduleSync();
 }
 
